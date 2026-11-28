@@ -92,13 +92,12 @@ export default function LikedVideos() {
                                     </div>
                                     <ThreeDotMenu
                                         videoId={v._id}
-                                        videoUrl={v.videoFile}
                                         items={[
                                             { title: 'Save to playlist', icon: 'saveToPlaylist' },
                                             { title: 'Save to watch later', icon: 'watchLater' },
                                             { title: 'Share', icon: 'share' },
                                             {
-                                                title: 'Remove from Liked Videos',
+                                                title: 'Remove from liked videos',
                                                 icon: 'remove',
                                                 onClick: async () => {
                                                     await toggleLikeReaction({ targetId: v._id, type: 'like', targetType: 'video' })

@@ -44,7 +44,7 @@ function ShareVideo({onClose, shareLink}) {
                         )}
                     </div>
                     <div className='flex items-center border-1 border-gray-200 rounded-xl p-2'>
-                        <input type="text" placeholder={shareLink} className='flex-1 p-2 outline-none' />
+                        <input type="text" placeholder='video link' value={shareLink} className='flex-1 p-2 outline-none' />
                         <button className='px-3.5 py-3 h-[max-content] text-[14px] rounded-full border-1 border-gray-300'>Copy</button>
                     </div>
                 </div>

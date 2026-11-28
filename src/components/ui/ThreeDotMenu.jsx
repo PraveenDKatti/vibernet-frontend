@@ -18,9 +18,9 @@ const itemIcons = {
 }
 
 const actionComponents = {
-    saveToPlaylist: SaveToPlaylist,
-    share: ShareVideo,
-    report: Report,
+    'Save to playlist': SaveToPlaylist,
+    'Share': ShareVideo,
+    'Report': Report,
 }
 
 function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
@@ -44,10 +44,10 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
     }
 
     const handleAction = async (item) => {
-        if (actionComponents[item.icon]) {
+        if (actionComponents[item.title]) {
             setIsOpen(false)
             setActiveAction({
-                type: item.icon,
+                type: item.title,
                 link: typeof item.link === 'string' ? item.link : item.link?.href || '',
                 videoId: item.id || videoId,
             })
@@ -56,9 +56,9 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
         }
 
         const targetVideoId = item.id || videoId
+        if (!isAuthenticated || !targetVideoId) return
 
-        if (item.icon === 'watchLater') {
-            if (!isAuthenticated || !targetVideoId) return
+        if (item.title === 'Save to watch later') {
             try {
                 await addToWatchLater(targetVideoId)
             } catch (err) {
@@ -66,10 +66,17 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             }
         }
 
-        if (item.icon === 'remove') {
-            if (!isAuthenticated || !targetVideoId) return
+        if (item.title === 'Remove from watch later') {
             try {
                 await removeFromWatchLater(targetVideoId)
+            } catch (err) {
+                console.error(err)
+            }
+        }
+
+        if (item.title === 'Remove from liked videos'){
+            try {
+                await item.onClick()
             } catch (err) {
                 console.error(err)
             }

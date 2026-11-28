@@ -114,10 +114,11 @@ const Home = () => {
               </div>
               <ThreeDotMenu
                 onToggleMenu={(isOpen)=>setActiveCard(isOpen ? videoId : null)}
+                videoId={videoId}
                 items={[
-                  { title: 'Save to playlist', icon: 'saveToPlaylist', id: videoId },
-                  { title: 'Save to watch later', icon: 'watchLater', id: videoId  },
-                  { title: 'Share', icon: 'share', link: shareLink, id: videoId },
+                  { title: 'Save to playlist', icon: 'saveToPlaylist', },
+                  { title: 'Save to watch later', icon: 'watchLater',  },
+                  { title: 'Share', icon: 'share', link: shareLink },
                   { title: 'Download', icon: 'download'}
                 ]} />
             </div>
