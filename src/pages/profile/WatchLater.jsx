@@ -4,6 +4,8 @@ import { getWatchLaterVideos, removeFromWatchLater } from '../../api/watchlater.
 import LoadingScreen from '../../components/common/LoadingScreen'
 import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
+import { formatActionTime } from '../../utils/formatActionTime'
+import { formatCount } from '../../utils/formatCount'
 
 export default function LikedVideos() {
     const [watchLaterFeed, setWatchLaterFeed] = useState([]) //watch later videos
@@ -43,7 +45,7 @@ export default function LikedVideos() {
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map(() => <SkeletonLoader />)}
+                {Array.from({ length: 4 }).map((_,index) => <SkeletonLoader key={index} />)}
             </div>
         </div>
     )
@@ -73,25 +75,35 @@ export default function LikedVideos() {
                     <p>No videos Found</p>
                 </div> :
                 <div className="grid grid-cols-4 gap-4">
-                    {watchLaterFeed.map((v) => (
-                        <div key={v._id} className="space-y-2">
-                            <div className="h-38 bg-red-900 rounded-md"></div>
-                            <div className="flex space-x-4">
-                                <img src={v.owner.avatar} className="w-10 h-10 rounded-full" />
-                                <div className="flex-1">
-                                    <p>{v.title}</p>
-                                    <p className="text-gray-500">{v.description}</p>
+                    {watchLaterFeed.map((v) => {
+                        const video = v.video
+                        const viewsCount = formatCount(video.views)
+                        return (
+                            <div key={video._id} className="space-y-2">
+                                <div className="h-38 bg-red-900 rounded-md"></div>
+                                <div className="flex space-x-4">
+                                    <img src={video.owner.avatar} className="w-10 h-10 rounded-full" />
+                                    <div className="flex-1">
+                                        <p className="max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
+                                        <p className="text-gray-500 text-sm">{video.owner.username}</p>
+                                        <p className='flex space-x-2 text-gray-500 text-sm'>
+                                            <span>{viewsCount}</span>
+                                            <span className="text-zinc-700">•</span>
+                                            <span>{formatActionTime(video.createdAt)}</span>
+                                        </p>
+                                    </div>
+                                    <ThreeDotMenu
+                                        videoId={video._id}
+                                        items={[
+                                            { title: 'Save to playlist', icon: 'saveToPlaylist' },
+                                            { title: 'Share', icon: 'share' },
+                                            { title: 'Download', icon: 'download' },
+                                            { title: 'Remove from Watch Later', icon: 'remove' }
+                                        ]} />
                                 </div>
-                                <ThreeDotMenu
-                                    items={[
-                                        { title: 'Save to playlist', icon: 'saveToPlaylist' },
-                                        { title: 'Share', icon: 'share' },
-                                        { title: 'Download', icon: 'download' },
-                                        { title: 'Remove from Watch Later', icon: 'remove' }
-                                    ]} />
                             </div>
-                        </div>
-                    ))}
+                        )
+                    })}
                 </div>
             }
         </div>

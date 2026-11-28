@@ -45,7 +45,7 @@ export default function LikedVideos() {
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map(() => <SkeletonLoader />)}
+                {Array.from({ length: 4 }).map((_,index) => <SkeletonLoader key={index} />)}
             </div>
         </div>
     )
@@ -82,7 +82,7 @@ export default function LikedVideos() {
                                 <div className="flex space-x-4">
                                     <img src={v.owner.avatar} className="w-10 h-10 rounded-full" />
                                     <div className="flex-1">
-                                        <p className="h-10 leading-tight font-semibold overflow-hidden">{v.title}</p>
+                                        <p className="max-h-10 leading-tight font-semibold overflow-hidden">{v.title}</p>
                                         <p className="text-gray-500 text-sm">{v.owner.username}</p>
                                         <p className='flex space-x-2 text-gray-500 text-sm'>
                                             <span>{viewsCount}</span>

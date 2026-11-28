@@ -45,7 +45,7 @@ export default function History() {
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map(() => <SkeletonLoader />)}
+                {Array.from({ length: 4 }).map((_,index) => <SkeletonLoader key={index} />)}
             </div>
         </div>
     )
@@ -91,12 +91,13 @@ export default function History() {
                                         </p>
                                     </div>
                                     <ThreeDotMenu
+                                        videoId={v._id}
                                         items={[
                                             { title: 'Save to playlist', icon: 'saveToPlaylist' },
                                             { title: 'Save to watch later', icon: 'watchLater' },
                                             { title: 'Share', icon: 'share' },
                                             { title: 'Download', icon: 'download' },
-                                            { title: 'Remove from Watch History', icon: 'remove' }
+                                            { title: 'Remove from watch history', icon: 'remove' }
                                         ]} />
                                 </div>
                             </div>

@@ -49,7 +49,7 @@ export default function PlayList() {
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map(() => <SkeletonLoader />)}
+                {Array.from({ length: 4 }).map((_,index) => <SkeletonLoader key={index} />)}
             </div>
         </div>
     )
@@ -80,7 +80,7 @@ export default function PlayList() {
                             <div className="h-38 bg-blue-900 rounded-md"></div>
                             <div className="flex space-x-4">
                                 <div className="flex-1">
-                                    <p>{p.name}</p>
+                                    <p className='font-medium'>{p.name}</p>
                                     <p className="text-gray-500">{p.visibility} playlist</p>
                                 </div>
                                 <ThreeDotMenu
