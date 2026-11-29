@@ -2,12 +2,18 @@ import { Link } from "react-router-dom";
 import { Home, User2, Layers, Menu } from "lucide-react";
 import logo2 from "../../assets/icons/logo2.svg"
 
-export default function OverlaySidebar({ onClose }) {
+export default function OverlaySidebar({ overlayOpen, onClose }) {
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className={`fixed inset-0 z-50 flex transition-opacity w-full duration-200 ease-in-out ${
+        overlayOpen
+          ? "opacity-100 pointer-events-auto"
+          : "opacity-0 pointer-events-none"
+      }`}>
 
       {/* Sidebar panel */}
-      <div className="w-60 bg-white flex flex-col">
+      <div className={`relative z-10 w-60 bg-white flex flex-col transition-transform duration-200 ease-in-out ${
+          overlayOpen ? "translate-x-0" : "-translate-x-full"
+        }`} >
 
         {/* Header */}
         <header className="h-14 flex items-center gap-3 px-4">
@@ -53,7 +59,7 @@ export default function OverlaySidebar({ onClose }) {
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="flex-1 bg-black/40"
+        className="absolute w-full h-full bg-black/40"
       />
     </div>
   );

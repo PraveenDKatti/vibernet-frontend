@@ -15,9 +15,7 @@ export default function MainLayout() {
       <TopBar onMenuClick={() => setOverlayOpen(true)} />
 
       {/* Overlay sidebar (conditional) */}
-      {overlayOpen && (
-        <OverlaySidebar onClose={() => setOverlayOpen(false)} />
-      )}
+      <OverlaySidebar overlayOpen={overlayOpen} onClose={() => setOverlayOpen(false)} />
 
       {/* Below top bar */}
       <div className="flex flex-1 overflow-hidden">
