@@ -10,7 +10,7 @@ const socials = [
     { title: "whatsapp", icon: <SocialIcon url="https://whatsapp.com" />, link: "" },
     { title: "facebook", icon: <SocialIcon url="https://facebook.com" />, link: "" },
     { title: "twitter", icon: <SocialIcon url="https://x.com" />, link: "" },
-    { title: "message", icon: <img src='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/google-messages.webp' />, link: "" },
+    { title: "message", icon: <img style={{'max-height':'50px'}} src='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/google-messages.webp' />, link: "" },
     { title: "email", icon: <SocialIcon url="mailto:hello@example.com" />, link: "" },
     { title: "linkedin", icon: <SocialIcon url="https://linkedin.com" />, link: "" }
 ]
@@ -35,7 +35,7 @@ function ShareVideo({onClose, shareLink}) {
                 <div className='border-1 border-gray-200 w-full'></div>
                 <div className='space-y-5'>
                     <p className='text-md font-normal'>Share</p>
-                    <div className='flex text-center w-full gap-4 overflow-hidden'>
+                    <div className='flex text-center flex-wrap gap-4'>
                         {socials.map((s, index) =>
                             <div key={index} className='space-y-2'>
                                 <p className='md:max-h-12'>{s.icon}</p>

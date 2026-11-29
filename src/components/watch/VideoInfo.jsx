@@ -131,7 +131,7 @@ export default function VideoInfo() {
                             className={`rounded-full ${video.owner.isSubscribed ? "bg-zinc-200 text-black" : "bg-black text-white"} text-sm font-semibold px-3 py-2 h-9`}
                         >{video.owner.isSubscribed ? "Unsubscribe" : "Subscribe"}</button>
                     </div>
-                    <div className='flex items-center space-x-4 font-semibold text-md h-9'>
+                    <div className='flex items-center gap-2 font-semibold text-md h-9'>
                         <div className='flex space-x-2'>
                             <ThumbsUp
                                 size={20}
@@ -145,12 +145,18 @@ export default function VideoInfo() {
                                 fill={video.isDisliked ? "black" : "white"}
                                 onClick={() => handleReaction(videoId, "dislike")} />
                         </div>
-                        <div className='flex items-center space-x-4'>
+                        <div className='relative' >
+                            <button onClick={()=>setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
+                                <Bookmark size={20} />
+                            </button>
+                            {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={()=>setToggleMenu(false)} />}
+                        </div>
+                        <div>
                             <button
                                 type='button'
                                 aria-label='Share video'
-                                onClick={() => setIsOpen(true)}
-                                className='cursor-pointer'
+                                onClick={() => setIsOpen(!isOpen)}
+                                className='flex cursor-pointer items-center space-x-4 rounded-full bg-gray-100 px-3 py-2'
                             >
                                 <Forward size={20} />
                             </button>
@@ -158,8 +164,7 @@ export default function VideoInfo() {
                         <ThreeDotMenu 
                             videoId={videoId}
                             items={[
-                                {title:'Save to playlist', icon:'saveToPlaylist'},
-                                {title:'Share', icon:'share', link: shareLink,},
+                                {title:'Report', icon:'report'},
                                 {title:'Download', icon:'download'}
                             ]}/>
                     </div>

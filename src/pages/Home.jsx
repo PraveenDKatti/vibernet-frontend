@@ -7,6 +7,7 @@ import { formatCount } from '../utils/formatCount'
 import { getVideoShareUrl } from '../utils/getVideoShareUrl'
 import SkeletonLoader from '../components/common/SkeletonLoader'
 import ThreeDotMenu from '../components/ui/ThreeDotMenu'
+import useAuthStore from '../store/authStore'
 
 const Home = () => {
   const [homeFeed, setHomeFeed] = useState([]) //videos for home feed.
@@ -19,6 +20,7 @@ const Home = () => {
 
   const containerRef = useRef(null)
   const observerRef = useRef(null)
+  const { isAuthenticated } = useAuthStore()
 
   const fetchVideos = useCallback(async (cursor) => {
     if (loading || !hasMore) return
@@ -112,6 +114,7 @@ const Home = () => {
                   </div>
                 </div>
               </div>
+              {isAuthenticated ?
               <ThreeDotMenu
                 onToggleMenu={(isOpen)=>setActiveCard(isOpen ? videoId : null)}
                 videoId={videoId}
@@ -121,6 +124,16 @@ const Home = () => {
                   { title: 'Share', icon: 'share', link: shareLink },
                   { title: 'Download', icon: 'download'}
                 ]} />
+                :
+                <ThreeDotMenu
+                onToggleMenu={(isOpen)=>setActiveCard(isOpen ? videoId : null)}
+                videoId={videoId}
+                items={[
+                  { title: 'Save to playlist', icon: 'saveToPlaylist', },
+                  { title: 'Share', icon: 'share', link: shareLink },
+                  { title: 'Download', icon: 'download'}
+                ]} />
+              }
             </div>
           </div>)
       })}
