@@ -84,11 +84,6 @@ const Home = () => {
         const duration = formatDuration(video.duration)
         const viewsCount = formatCount(video.views)
         const isLastElement = nextCursor && videoId === nextCursor.lastId
-        
-        const shareLink = getVideoShareUrl(
-          `/watch/${encodeURIComponent(videoId)}`,
-          window.location.origin
-        )
 
         return (
           <div ref={isLastElement ? lastVideoElementRef : null} key={`${videoId}-${index}`} className={`h-[max-content] hover:bg-blue-50 rounded-2xl space-y-3 cursor-pointer ${activeCard == videoId ? 'z-50':'z-10'}`} onClick={() => navigate(`/watch/${videoId}`)}>
@@ -130,7 +125,7 @@ const Home = () => {
                 videoId={videoId}
                 items={[
                   { title: 'Save to playlist', icon: 'saveToPlaylist', },
-                  { title: 'Share', icon: 'share', link: shareLink },
+                  { title: 'Share', icon: 'share', },
                   { title: 'Download', icon: 'download'}
                 ]} />
               }

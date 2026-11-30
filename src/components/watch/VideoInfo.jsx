@@ -21,11 +21,8 @@ export default function VideoInfo() {
     const [isOpen, setIsOpen] = useState(false)
     const [toggleMenu, setToggleMenu] = useState(false)
 
-    const videoId = video?._id || video?.id
-    const shareLink = videoId
-        ? getVideoShareUrl(`/watch/${encodeURIComponent(videoId)}`, window.location.origin)
-        : ''
-
+    const videoId = video?._id || null
+   
     const handleSubscription = async () => {
         try {
             const res = await toggleSubscription(video?.owner.username)
@@ -170,7 +167,7 @@ export default function VideoInfo() {
                     </div>
                 </div>
             </div>
-            {isOpen && <ShareVideo shareLink={shareLink} onClose={() => setIsOpen(false)} />}
+            {isOpen && <ShareVideo videoId={videoId} onClose={() => setIsOpen(false)} />}
         </div>
     )
 }

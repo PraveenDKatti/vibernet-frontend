@@ -48,7 +48,6 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             setIsOpen(false)
             setActiveAction({
                 type: item.title,
-                link: typeof item.link === 'string' ? item.link : item.link?.href || '',
                 videoId: item.id || videoId,
             })
         } else {
@@ -125,7 +124,6 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             }
             {ActiveAction && (
                 <ActiveAction
-                    shareLink={activeAction.link}
                     videoId={activeAction.videoId}
                     onClose={() => {
                         setActiveAction(null)

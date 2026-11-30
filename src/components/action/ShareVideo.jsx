@@ -4,6 +4,7 @@ import { X, Code } from 'lucide-react'
 import { SocialIcon } from 'react-social-icons'
 import { useNavigate } from 'react-router-dom'
 import useClickOutside from '../../hooks/useClickOutside'
+import { getVideoShareUrl } from '../../utils/getVideoShareUrl'
 
 const socials = [
     { title: "embed", icon: <Code className='rounded-full border-1 p-2 border-gray-500' color='gray' size={50} />, link: "" },
@@ -15,12 +16,20 @@ const socials = [
     { title: "linkedin", icon: <SocialIcon url="https://linkedin.com" />, link: "" }
 ]
 
-function ShareVideo({onClose, shareLink}) {
-
+function ShareVideo({onClose, videoId}) {
     const shareRef = useRef(null)
     const navigate = useNavigate()
 
+    const shareLink = getVideoShareUrl(`/watch/${videoId}`, window.location.origin)
     useClickOutside(shareRef,onClose)
+
+    const handleCopy = async()=>{
+        try {
+            await navigator.clipboard.writeText(shareLink)
+        } catch (err) {
+            console.error(err)
+        }
+    }
 
     return (
         <Modal>
@@ -45,7 +54,7 @@ function ShareVideo({onClose, shareLink}) {
                     </div>
                     <div className='flex items-center border-1 border-gray-200 rounded-xl p-2'>
                         <input type="text" placeholder='video link' value={shareLink} className='flex-1 p-2 outline-none' />
-                        <button className='px-3.5 py-3 h-[max-content] text-[14px] rounded-full border-1 border-gray-300'>Copy</button>
+                        <button onClick={handleCopy} className='px-3.5 py-3 h-[max-content] hover:bg-gray-100 text-[14px] rounded-full border-1 border-gray-300'>Copy</button>
                     </div>
                 </div>
             </div>
