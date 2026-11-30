@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react'
 import { getUserPlaylists, getMyPlaylists } from '../../api/playlist.api'
-import LoadingScreen from "../../components/common/LoadingScreen"
 import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
 

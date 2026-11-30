@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ThumbsUp, ThumbsDown, Forward, Bookmark } from 'lucide-react'
 import { formatActionTime } from "../../utils/formatActionTime"
@@ -9,7 +9,6 @@ import { formatCount } from '../../utils/formatCount'
 import ThreeDotMenu from '../ui/ThreeDotMenu'
 import SaveToPlaylist from '../action/SaveToPlaylist'
 import ShareVideo from '../action/ShareVideo'
-import { getVideoShareUrl } from '../../utils/getVideoShareUrl'
 
 export default function VideoInfo() {
     const video = useVideoStore((s) => s.currentVideo)

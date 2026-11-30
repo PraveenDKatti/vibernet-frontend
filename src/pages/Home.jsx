@@ -4,7 +4,6 @@ import { getAllVideos } from '../api/video.api'
 import { formatActionTime } from "../utils/formatActionTime"
 import { formatDuration } from '../utils/formatDuration'
 import { formatCount } from '../utils/formatCount'
-import { getVideoShareUrl } from '../utils/getVideoShareUrl'
 import SkeletonLoader from '../components/common/SkeletonLoader'
 import ThreeDotMenu from '../components/ui/ThreeDotMenu'
 import useAuthStore from '../store/authStore'
