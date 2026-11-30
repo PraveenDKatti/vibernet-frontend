@@ -26,7 +26,7 @@ export default function Profile() {
       </div>
 
       {/* Sections */}
-      <div className="space-y-10 mt-6">
+      <div className="space-y-10 my-6">
         <History user={user}/>
         <PlayList user={user}/>
         <LikedVideos user={user}/>

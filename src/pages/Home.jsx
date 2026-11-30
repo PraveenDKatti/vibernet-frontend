@@ -116,7 +116,7 @@ const Home = () => {
                 items={[
                   { title: 'Save to playlist', icon: 'saveToPlaylist', },
                   { title: 'Save to watch later', icon: 'watchLater',  },
-                  { title: 'Share', icon: 'share', link: shareLink },
+                  { title: 'Share', icon: 'share', },
                   { title: 'Download', icon: 'download'}
                 ]} />
                 :

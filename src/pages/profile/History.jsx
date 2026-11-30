@@ -6,11 +6,14 @@ import { formatCount } from "../../utils/formatCount";
 import { formatActionTime } from "../../utils/formatActionTime";
 import ThreeDotMenu from "../../components/ui/ThreeDotMenu";
 import SkeletonLoader from "../../components/common/SkeletonLoader";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function History() {
     const [historyFeed, setHistoryFeed] = useState([]) //user video watch history
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+
+    const navigate = useNavigate()
 
     useEffect(() => {
         async function fetchHistory() {
@@ -45,7 +48,7 @@ export default function History() {
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map((_,index) => <SkeletonLoader key={index} />)}
+                {Array.from({ length: 4 }).map((_, index) => <SkeletonLoader key={index} />)}
             </div>
         </div>
     )
@@ -75,15 +78,20 @@ export default function History() {
                 <div className="grid grid-cols-4 gap-4">
                     {historyFeed.slice(0, 4).map((h) => {
                         const v = h.video
+                        if (!v) return
                         const viewsCount = formatCount(v.views)
                         return (
-                            <div key={v._id} className="space-y-2">
-                                <div className="h-38"><img src={v.thumbnail} className="w-full h-full rounded-md" /></div>
+                            <div key={v._id} onClick={()=>navigate(`/watch/${v._id}`)} className="space-y-2">
+                                <div className="h-38 cursor-pointer"><img src={v.thumbnail} className="w-full h-full rounded-md" /></div>
                                 <div className="flex space-x-4">
-                                    <img src={v.owner.avatar} className="w-10 h-10 rounded-full" />
+                                    <Link to={`/${v.owner.username}`} onClick={(e) => e.stopPropagation()}>
+                                        <img src={v.owner.avatar} className="w-10 h-10 rounded-full" />
+                                    </Link>
                                     <div className="flex-1">
                                         <p className="max-h-10 leading-tight font-semibold overflow-hidden">{v.title}</p>
-                                        <p className="text-gray-500 text-sm">{v.owner.username}</p>
+                                        <Link to={`/${v.owner.username}`} onClick={(e) => e.stopPropagation()}>
+                                            <p className="text-gray-500 text-sm hover:text-gray-700">{v.owner.username}</p>
+                                        </Link>
                                         <p className='flex space-x-2 text-gray-500 text-sm'>
                                             <span>{viewsCount}</span>
                                             <span className="text-zinc-700">•</span>
