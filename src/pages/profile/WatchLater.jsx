@@ -1,6 +1,6 @@
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { getWatchLaterVideos } from '../../api/watchlater.api'
+import { getWatchLaterVideos, removeFromWatchLater } from '../../api/watchlater.api'
 import ProfileVideoFeed from '../../components/common/ProfileVideoFeed'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
 
@@ -51,11 +51,20 @@ export default function LikedVideos() {
         <div>Something went wrong, videos can't be loaded</div>
     }
 
-    const menuItems = () => [
+    const menuItems = (video) => [
         { title: 'Save to playlist', icon: 'saveToPlaylist' },
         { title: 'Share', icon: 'share' },
         { title: 'Download', icon: 'download' },
-        { title: 'Remove from Watch Later', icon: 'remove' }
+        {
+            title: 'Remove from watch later',
+            icon: 'remove',
+            onClick: async()=>{
+                const watchLaterItem = watchLaterFeed.find((item) => item.video._id == video._id )
+                console.log(watchLaterItem)
+                await removeFromWatchLater(watchLaterItem.video._id)
+                setWatchLaterFeed((current) => current.filter((item) => item._id !== watchLaterItem._id))
+            }
+        }
     ]
 
     return (

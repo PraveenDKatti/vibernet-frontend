@@ -2,7 +2,7 @@ import { Clock5, ArrowDownToLine, ListVideo, Forward, EllipsisVertical, Trash, F
 import { useRef, useState } from 'react'
 import useClickOutside from '../../hooks/useClickOutside'
 import useAutoPosition from '../../hooks/useAutoPosition'
-import { addToWatchLater, removeFromWatchLater } from '../../api/watchlater.api'
+import { addToWatchLater } from '../../api/watchlater.api'
 import ShareVideo from '../action/ShareVideo'
 import SaveToPlaylist from '../action/SaveToPlaylist'
 import Report from '../action/Report'
@@ -65,21 +65,16 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             }
         }
 
-        if (item.title === 'Remove from watch later') {
-            try {
-                await removeFromWatchLater(targetVideoId)
-            } catch (err) {
-                console.error(err)
-            }
+        const removeOptions = [
+            'Remove from watch history',
+            'Remove from liked videos',
+            'Remove from watch later',
+        ]
+
+        if(removeOptions.includes(item.title)){
+            item.onClick()
         }
 
-        if (item.title === 'Remove from liked videos'){
-            try {
-                await item.onClick()
-            } catch (err) {
-                console.error(err)
-            }
-        }
     }
 
     const ActiveAction = activeAction ? actionComponents[activeAction.type] : null
