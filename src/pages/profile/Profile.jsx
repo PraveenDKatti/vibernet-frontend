@@ -29,8 +29,8 @@ export default function Profile() {
       <div className="space-y-10 my-6">
         <History user={user}/>
         <PlayList user={user}/>
-        <LikedVideos user={user}/>
         <WatchLater user={user}/>
+        <LikedVideos user={user}/>
       </div>
     </div>
   );
