@@ -1,57 +1,80 @@
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { getWatchLaterVideos, removeFromWatchLater } from '../../api/watchlater.api'
-import ProfileVideoFeed from '../../components/common/ProfileVideoFeed'
+import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
+import usePlaylists from '../../hooks/profile/usePlaylists'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
 
-export default function LikedVideos() {
-    const [watchLaterFeed, setWatchLaterFeed] = useState([]) //watch later videos
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(null)
+export default function WatchLater() {
+    const watchLater = usePlaylists()
 
-    useEffect(() => {
-        async function fetchWatchList() {
-            try {
-                setLoading(true)
-                const response = await getWatchLaterVideos()
-                setWatchLaterFeed(response.data)
-            } catch (err) {
-                setError(err)
-            } finally {
-                setLoading(false)
-            }
-        }
-        fetchWatchList()
-    }, [])
-    
-    const menuItems = (video) => [
-        { title: 'Save to playlist', icon: 'saveToPlaylist' },
-        { title: 'Share', icon: 'share' },
-        { title: 'Download', icon: 'download' },
-        {
-            title: 'Remove from watch later',
-            icon: 'remove',
-            onClick: async()=>{
-                const watchLaterItem = watchLaterFeed.find((item) => item.video._id == video._id )
-                console.log(watchLaterItem)
-                await removeFromWatchLater(watchLaterItem.video._id)
-                setWatchLaterFeed((current) => current.filter((item) => item._id !== watchLaterItem._id))
-            }
-        }
-    ]
-    
-    const feed = watchLaterFeed.slice(0,4).map((item) => item.video)
+    const { error, loading, feed, title, subtitle, menuItems,
+        emptyMessage = 'Nothing here yet.',
+        fallbackErrorMessage = 'Unable to load content.', } = watchLater
+
+    if (error) {
+        return <div>Something went wrong</div>
+    }
+
+    if (loading && playlists.length > 0) {
+        return (
+            <div className="grid grid-cols-4 gap-4 h-50">
+                {Array.from({ length: 4 }).map((_, index) => <SkeletonLoader key={index} />)}
+            </div>
+        )
+    }
+
+    if (!watchLater) return null;
+
+    if (watchLater.length === 0) return (
+        <p className='text-center'>{emptyMessage} || {fallbackErrorMessage}</p>
+    )
 
     return (
-        <ProfileVideoFeed
-            error={error}
-            loading={loading}
-            title="Watch Later"
-            subtitle="save to watch later"
-            feed={feed}
-            menuItems={menuItems}
-            emptyMessage="No videos Found"
-            fallbackErrorMessage="Something went wrong, videos can't be loaded"
-        />
+        <div className="space-y-4 min-h-40">
+            <div className="flex justify-between">
+                <div>
+                    <p className="text-xl font-bold">{title}</p>
+                    <p className="text-sm text-gray-500">{subtitle}</p>
+                </div>
+                <div className="flex text-sm font-medium h-10 space-x-2">
+                    <button className="w-20 rounded-full border border-gray-200">
+                        View all
+                    </button>
+                    <CircleChevronLeft size={40} strokeWidth={0.6} className="text-gray-300" />
+                    <CircleChevronRight size={40} strokeWidth={0.6} className="text-gray-300" />
+                </div>
+            </div>
+            <div className="grid grid-cols-4 gap-4">
+                {
+                    feed.map((video) => (
+                        <div
+                            key={video._id}
+                            onClick={() => navigate(`/watch/${video._id}`)}
+                            className="space-y-2"
+                        >
+                            <div className="h-38 cursor-pointer">
+                                <img src={video.thumbnail} className="w-full h-full rounded-md" />
+                            </div>
+                            <div className="flex space-x-4">
+                                <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
+                                    <img src={video.owner.avatar} className="w-10 h-10 rounded-full" />
+                                </Link>
+                                <div className="flex-1">
+                                    <p className="max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
+                                    <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
+                                        <p className="text-gray-500 text-sm hover:text-gray-700">{video.owner.username}</p>
+                                    </Link>
+                                    <p className="flex space-x-2 text-gray-500 text-sm">
+                                        <span>{formatCount(video.views)}</span>
+                                        <span className="text-zinc-700">•</span>
+                                        <span>{formatActionTime(video.createdAt)}</span>
+                                    </p>
+                                </div>
+                                <ThreeDotMenu videoId={video._id} items={menuItems(video)} />
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
+        </div>
     )
 };

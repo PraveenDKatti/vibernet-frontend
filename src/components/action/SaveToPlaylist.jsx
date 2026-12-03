@@ -6,7 +6,7 @@ import { Bookmark } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useClickOutside from '../../hooks/useClickOutside'
 
-function SaveToPlaylist({onClose}) {
+function SaveToPlaylist({onClose, videoId}) {
     const [playlists, setPlaylists] = useState([])
     const [name, setName] = useState('')
     const [visibility, setVisibility] = useState('')
@@ -16,11 +16,10 @@ function SaveToPlaylist({onClose}) {
     const navigate = useNavigate()
     const playlistRef = useRef(null)
 
-    useClickOutside(playlistRef, onClose)
-
-    const handlePlaylist = async (playlistId, videoId) => {
+    const handlePlaylist = async (playlist, videoId) => {
         try {
-            const response = await addVideoToPlaylist(playlistId, videoId)
+            const response = await addVideoToPlaylist(playlist._id, videoId)
+            console.log(response)
         } catch (err) {
             console.error(err)
         }
@@ -30,7 +29,7 @@ function SaveToPlaylist({onClose}) {
         event.preventDefault()
         try {
             const response = await createPlaylist({ name, visibility })
-            console.log(response)
+            handlePlaylist(response.data, videoId)
         } catch (err) {
             console.error(err)
         } finally {
@@ -58,7 +57,7 @@ function SaveToPlaylist({onClose}) {
                                 <p><img src={p.thumbnail} alt="" />{p.name}</p>
                                 <Bookmark
                                     size={20}
-                                    onClick={() => handlePlaylist(video._id)} />
+                                    onClick={() => handlePlaylist(p, videoId)} />
                             </div>
                         ))}
                     <button
@@ -81,13 +80,13 @@ function SaveToPlaylist({onClose}) {
                                     onChange={(e) => setVisibility(e.target.value)}
                                     name="visibility"
                                     className='w-full border-1 border-black/30 outline-none p-3 rounded-lg'>
-                                    <option selected disabled value="visibility">visibility</option>
+                                    <option value="" disabled>visibility</option>
                                     <option value="private">Private</option>
                                     <option value="public">Public</option>
                                 </select>
                                 <div className='space-x-2 flex justify-end'>
                                     <button
-                                        onClick={() => setIsOpen(!isOpen)}
+                                        onClick={() => setIsOpen(false)}
                                         className='rounded-full border-1 border-black/30 hover:border-none hover:bg-gray-100 p-3'>
                                         Cancel</button>
                                     <button

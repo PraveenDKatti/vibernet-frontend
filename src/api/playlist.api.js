@@ -18,7 +18,7 @@ export const getPlaylistById = (playlistId) =>
 
 export const addVideoToPlaylist = (playlistId, videoId) =>
   client.patch(
-    `/playlists/user/${playlistId}/add/${videoId}`
+    `/playlists/${playlistId}/add/${videoId}`
   ).then(res => res.data)
 
 

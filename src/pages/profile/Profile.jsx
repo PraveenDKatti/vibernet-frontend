@@ -1,12 +1,21 @@
-import React from "react";
-import History from './History'
-import PlayList from './PlayList'
-import WatchLater from './WatchLater'
-import LikedVideos from './LikedVideos'
-import useAuthStore from "../../store/authStore"
+import useAuthStore from "../../store/authStore";
+import ProfileVideoFeed from "../../components/common/ProfileVideoFeed";
+import useWatchHistory from "../../hooks/profile/useWatchHistory";
+import useWatchLater from "../../hooks/profile/useWatchLater";
+import useLikedVideos from "../../hooks/profile/useLikedVideos";
+import usePlaylists from "../../hooks/profile/usePlaylists";
 
 export default function Profile() {
-  const { user } = useAuthStore();
+  const { user } = useAuthStore()
+  const playlists = usePlaylists()
+  const watchHistory = useWatchHistory()
+  const watchLater = useWatchLater()
+  const likedVideos = useLikedVideos()
+
+  playlists.feed = playlists.feed.slice(0,4)
+  watchHistory.feed = watchHistory.feed.map(item=>item.video).slice(0,4).filter(Boolean)
+  watchLater.feed = watchLater.feed.map(item=>item.video).slice(0,4)
+  likedVideos.feed = likedVideos.feed?.slice(0,4)
 
   if(!user) return;
 
@@ -27,10 +36,10 @@ export default function Profile() {
 
       {/* Sections */}
       <div className="space-y-10 my-6">
-        <History user={user}/>
-        <PlayList user={user}/>
-        <WatchLater user={user}/>
-        <LikedVideos user={user}/>
+        <ProfileVideoFeed section={watchHistory}/>
+        <ProfileVideoFeed section={playlists}/>
+        <ProfileVideoFeed section={watchLater}/>
+        <ProfileVideoFeed section={likedVideos}/>
       </div>
     </div>
   );

@@ -4,13 +4,12 @@ import { formatActionTime } from '../../utils/formatActionTime'
 import { formatCount } from '../../utils/formatCount'
 import ThreeDotMenu from '../ui/ThreeDotMenu'
 
-export default function ProfileVideoFeed({
-    error, loading, title, subtitle, feed, menuItems,
-    emptyMessage = 'Nothing here yet.',
-    fallbackErrorMessage = 'Unable to load content.', }
-) {
+export default function ProfileVideoFeed({ section }) {
 
     const navigate = useNavigate()
+    const { error, loading, feed, title, subtitle, menuItems,
+        emptyMessage = 'Nothing here yet.',
+        fallbackErrorMessage = 'Unable to load content.', } = section
 
     if (error) {
         const message = error?.message || fallbackErrorMessage
@@ -60,34 +59,54 @@ export default function ProfileVideoFeed({
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-4">
-                {feed.map((video) => (
-                    <div
-                        key={video._id}
-                        onClick={() => navigate(`/watch/${video._id}`)}
-                        className="space-y-2"
-                    >
-                        <div className="h-38 cursor-pointer">
-                            <img src={video.thumbnail} className="w-full h-full rounded-md" />
-                        </div>
-                        <div className="flex space-x-4">
-                            <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
-                                <img src={video.owner.avatar} className="w-10 h-10 rounded-full" />
-                            </Link>
-                            <div className="flex-1">
-                                <p className="max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
-                                <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
-                                    <p className="text-gray-500 text-sm hover:text-gray-700">{video.owner.username}</p>
-                                </Link>
-                                <p className="flex space-x-2 text-gray-500 text-sm">
-                                    <span>{formatCount(video.views)}</span>
-                                    <span className="text-zinc-700">•</span>
-                                    <span>{formatActionTime(video.createdAt)}</span>
-                                </p>
+                {
+                    title === "PlayList" ?
+                        feed.map((p) => (
+                            <div key={p._id} className="space-y-2">
+                                <div className="h-38 rounded-md">
+                                    <img src={p.videos[0].thumbnail} alt="" />
+                                </div>
+                                <div className="flex space-x-4">
+                                    <div className="flex-1">
+                                        <p className='font-medium'>{p.name}</p>
+                                        <p className="text-gray-500">{p.visibility} playlist</p>
+                                    </div>
+                                    <ThreeDotMenu menuItems={menuItems} />
+                                </div>
                             </div>
-                            <ThreeDotMenu videoId={video._id} items={menuItems(video)} />
-                        </div>
-                    </div>
-                ))}
+                        )
+                        )
+                        :
+                        feed.map((video) => (
+                            <div
+                                key={video._id}
+                                onClick={() => navigate(`/watch/${video._id}`)}
+                                className="space-y-2"
+                            >
+                                <div className="h-38 cursor-pointer">
+                                    <img src={video.thumbnail} className="w-full h-full rounded-md" />
+                                </div>
+                                <div className="flex space-x-4">
+                                    <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
+                                        <img src={video.owner.avatar} className="w-10 h-10 rounded-full" />
+                                    </Link>
+                                    <div className="flex-1">
+                                        <p className="max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
+                                        <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
+                                            <p className="text-gray-500 text-sm hover:text-gray-700">{video.owner.username}</p>
+                                        </Link>
+                                        <p className="flex space-x-2 text-gray-500 text-sm">
+                                            <span>{formatCount(video.views)}</span>
+                                            <span className="text-zinc-700">•</span>
+                                            <span>{formatActionTime(video.createdAt)}</span>
+                                        </p>
+                                    </div>
+                                    <ThreeDotMenu videoId={video._id} items={menuItems(video)} />
+                                </div>
+                            </div>
+                        )
+                        )
+                }
             </div>
         </div>
     )
