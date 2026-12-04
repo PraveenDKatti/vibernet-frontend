@@ -63,8 +63,10 @@ export default function ProfileVideoFeed({ section }) {
                     title === "PlayList" ?
                         feed.map((p) => (
                             <div key={p._id} className="space-y-2">
-                                <div className="h-38 rounded-md">
-                                    <img src={p.videos[0].thumbnail} alt="" />
+                                <div className="h-38 relative mb-6 flex justify-center cursor-pointer">
+                                    <img src="" alt="" className="w-[90%] h-[90%] absolute top-0 bg-black rounded-lg" />
+                                    <img src="" alt="" className="w-[95%] h-[90%] absolute top-2 bg-gray-800 rounded-lg" />
+                                    <img src={p.videos[0].thumbnail} alt="" className="w-full absolute top-4 h-full rounded-lg" />
                                 </div>
                                 <div className="flex space-x-4">
                                     <div className="flex-1">
