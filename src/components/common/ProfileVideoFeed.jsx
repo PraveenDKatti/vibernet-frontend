@@ -61,19 +61,19 @@ export default function ProfileVideoFeed({ section }) {
             <div className="grid grid-cols-4 gap-4">
                 {
                     title === "PlayList" ?
-                        feed.map((p) => (
-                            <div key={p._id} className="space-y-2">
+                        feed.map((playlist) => (
+                            <div key={playlist._id} className="space-y-2">
                                 <div className="h-38 relative mb-6 flex justify-center cursor-pointer">
-                                    <img src="" alt="" className="w-[90%] h-[90%] absolute top-0 bg-black rounded-lg" />
-                                    <img src="" alt="" className="w-[95%] h-[90%] absolute top-2 bg-gray-800 rounded-lg" />
-                                    <img src={p.videos[0].thumbnail} alt="" className="w-full absolute top-4 h-full rounded-lg" />
+                                    <div className="w-[85%] h-[90%] absolute top-0 bg-black/30 rounded-xl" ></div>
+                                    <div className="w-[90%] h-[90%] absolute top-1.5 bg-gray-800/50 rounded-xl" ></div>
+                                    <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-3 h-full rounded-xl" />
                                 </div>
                                 <div className="flex space-x-4">
                                     <div className="flex-1">
-                                        <p className='font-medium'>{p.name}</p>
-                                        <p className="text-gray-500">{p.visibility} playlist</p>
+                                        <p className='font-medium'>{playlist.name}</p>
+                                        <p className="text-gray-500">{playlist.visibility} playlist</p>
                                     </div>
-                                    <ThreeDotMenu menuItems={menuItems} />
+                                    <ThreeDotMenu items={menuItems(playlist)} />
                                 </div>
                             </div>
                         )
@@ -86,7 +86,7 @@ export default function ProfileVideoFeed({ section }) {
                                 className="space-y-2"
                             >
                                 <div className="h-38 cursor-pointer">
-                                    <img src={video.thumbnail} className="w-full h-full rounded-md" />
+                                    <img src={video.thumbnail} className="w-full h-full rounded-xl" />
                                 </div>
                                 <div className="flex space-x-4">
                                     <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>

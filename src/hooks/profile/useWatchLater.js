@@ -28,11 +28,13 @@ export default function useWatchLater() {
         {
             title: 'Remove from watch later',
             icon: 'remove',
-            onClick: async () => {
+            onRemove: async () => {
                 const watchLaterItem = watchLaterFeed.find((item) => item.video._id == video._id)
-                console.log(watchLaterItem)
                 await removeFromWatchLater(watchLaterItem.video._id)
                 setWatchLaterFeed((current) => current.filter((item) => item._id !== watchLaterItem._id))
+            },
+            onSave: async () => {
+                await addToWatchLater(video._id)
             }
         }
     ]

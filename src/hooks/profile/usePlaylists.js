@@ -33,7 +33,7 @@ export default function usePlaylists() {
         {
             title: 'Delete',
             icon: 'remove',
-            onClick: async () => {
+            onRemove: async () => {
                 await deletePlaylist(playlist._id)
                 setPlaylists((current) => current.filter((item) => item._id !== playlist._id))
             }

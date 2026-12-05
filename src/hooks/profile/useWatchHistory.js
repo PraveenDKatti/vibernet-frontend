@@ -29,7 +29,7 @@ export default function useWatchHistory() {
         {
             title: 'Remove from watch history',
             icon: 'remove',
-            onClick: async () => {
+            onRemove: async () => {
                 const historyItem = historyFeed.find(history => history.video._id == video._id)
                 await removeFromHistory(historyItem._id)
                 setHistoryFeed((current) => current.filter((item) => item._id !== historyItem._id))

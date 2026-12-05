@@ -28,7 +28,7 @@ export default function useLikedVideos() {
         {
             title: 'Remove from liked videos',
             icon: 'remove',
-            onClick: async () => {
+            onRemove: async () => {
                 await toggleLikeReaction({ targetId: video._id, type: 'like', targetType: 'video' })
                 setLikedFeed((current) => current.filter((item) => item._id !== video._id))
             }

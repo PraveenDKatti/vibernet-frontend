@@ -1,4 +1,4 @@
-import { Clock5, ArrowDownToLine, ListVideo, Forward, EllipsisVertical, Trash, Flag } from 'lucide-react'
+import { Clock5, ArrowDownToLine, ListVideo, Forward, EllipsisVertical, Trash, Flag, Pencil } from 'lucide-react'
 import { useRef, useState } from 'react'
 import useClickOutside from '../../hooks/useClickOutside'
 import useAutoPosition from '../../hooks/useAutoPosition'
@@ -15,6 +15,7 @@ const itemIcons = {
     share: Forward,
     remove: Trash,
     report: Flag,
+    edit: Pencil,
 }
 
 const actionComponents = {
@@ -65,16 +66,10 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             }
         }
 
-        const removeOptions = [
-            'Remove from watch history',
-            'Remove from liked videos',
-            'Remove from watch later',
-        ]
-
-        if(removeOptions.includes(item.title)){
-            item.onClick()
+        if (item.onRemove) {
+            item.onRemove()
+            return
         }
-
     }
 
     const ActiveAction = activeAction ? actionComponents[activeAction.type] : null
