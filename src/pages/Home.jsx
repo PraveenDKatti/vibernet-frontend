@@ -111,7 +111,7 @@ const Home = () => {
               {isAuthenticated ?
               <ThreeDotMenu
                 onToggleMenu={(isOpen)=>setActiveCard(isOpen ? videoId : null)}
-                videoId={videoId}
+                itemId={videoId}
                 items={[
                   { title: 'Save to playlist', icon: 'saveToPlaylist', },
                   { title: 'Save to watch later', icon: 'watchLater',  },
@@ -121,7 +121,7 @@ const Home = () => {
                 :
                 <ThreeDotMenu
                 onToggleMenu={(isOpen)=>setActiveCard(isOpen ? videoId : null)}
-                videoId={videoId}
+                itemId={videoId}
                 items={[
                   { title: 'Save to playlist', icon: 'saveToPlaylist', },
                   { title: 'Share', icon: 'share', },

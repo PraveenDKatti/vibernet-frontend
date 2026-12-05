@@ -44,14 +44,14 @@ export default function SuggestedVideos() {
 
     return (
         <div className='hidden lg:block col-span-3 space-y-4'>
-            {suggestedVideos.map((v) => {
-                const viewsCount = formatCount(v.views)
+            {suggestedVideos.map((video) => {
+                const viewsCount = formatCount(video.views)
 
                 return (
-                    <div key={v._id} className='flex space-x-4 text-xs h-25'>
+                    <div key={video._id} className='flex space-x-4 text-xs h-25'>
                         <div className='aspect-video w-[40%]'>
                             <video
-                                src={v.videoFile}
+                                src={video.videoFile}
                                 muted
                                 playsInline
                                 onMouseEnter={(e) => e.currentTarget.play()}
@@ -64,15 +64,16 @@ export default function SuggestedVideos() {
                             />
                         </div>
                         <div className='w-[50%] h-full text-gray-500'>
-                            <p className='font-bold text-black'>{v.title}</p>
-                            <Link to={`/${v.owner?.username}`}>
+                            <p className='font-bold text-black'>{video.title}</p>
+                            <Link to={`/${video.owner?.username}`}>
                                 <p className="z-50 text-sm text-gray-500 hover:text-gray-800 hover:underline">
-                                    {v.owner?.username || v.username}
+                                    {video.owner?.username || video.username}
                                 </p>
                             </Link>
-                            <p>{viewsCount} {formatActionTime(v.createdAt)} </p>
+                            <p>{viewsCount} {formatActionTime(video.createdAt)} </p>
                         </div>
-                        <ThreeDotMenu 
+                        <ThreeDotMenu
+                            itemId={video._id} 
                             items={[
                                 {title:'Save to playlist', icon:'saveToPlaylist'}, 
                                 {title:'Save to watch later', icon:'watchLater'},

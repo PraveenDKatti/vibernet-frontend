@@ -1,12 +1,12 @@
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Modal from '../ui/Modal'
 import useAuthStore from '../../store/authStore'
-import { createPlaylist, addVideoToPlaylist } from '../../api/playlist.api'
+import { createPlaylist, addVideoToPlaylist, getMyPlaylists } from '../../api/playlist.api'
 import { Bookmark } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useClickOutside from '../../hooks/useClickOutside'
 
-function SaveToPlaylist({onClose, videoId}) {
+function SaveToPlaylist({onClose, itemId}) {
     const [playlists, setPlaylists] = useState([])
     const [name, setName] = useState('')
     const [visibility, setVisibility] = useState('')
@@ -16,10 +16,19 @@ function SaveToPlaylist({onClose, videoId}) {
     const navigate = useNavigate()
     const playlistRef = useRef(null)
 
-    const handlePlaylist = async (playlist, videoId) => {
+    const fetchPlaylists = useCallback(async()=>{
+        const response = await getMyPlaylists()
+        console.log(response)
+        setPlaylists(response.data)
+    },[itemId])
+
+    useEffect(()=>{
+        fetchPlaylists()
+    },[])
+
+    const handlePlaylist = async (playlist, itemId) => {
         try {
-            const response = await addVideoToPlaylist(playlist._id, videoId)
-            console.log(response)
+            const response = await addVideoToPlaylist(playlist._id, itemId)
         } catch (err) {
             console.error(err)
         }
@@ -29,7 +38,7 @@ function SaveToPlaylist({onClose, videoId}) {
         event.preventDefault()
         try {
             const response = await createPlaylist({ name, visibility })
-            handlePlaylist(response.data, videoId)
+            handlePlaylist(response.data, itemId)
         } catch (err) {
             console.error(err)
         } finally {
@@ -49,15 +58,22 @@ function SaveToPlaylist({onClose, videoId}) {
                         className='bg-black text-white w-full rounded-full p-3'>Log in</button>
                 </div>
                 :
-                <div className='absolute bottom-9 shadow-md bg-white p-2 w-40 md:w-60 space-y-4 rounded-md'>
+                <div className='absolute bottom-9 shadow-md bg-white p-3 w-50 md:w-75 space-y-4 rounded-md'>
                     <p className='font-medium'>Save to..</p>
                     {playlists.length == 0 ? <p className='text-center'>No playlists</p> :
-                        playlists.map((p) => (
-                            <div className='flex justify-between'>
-                                <p><img src={p.thumbnail} alt="" />{p.name}</p>
+                        playlists.map((playlist) => (
+                            <div key={playlist._id} className='flex gap-4 h-8 items-center justify-between'>
+                                <div className="w-14 h-full relative flex justify-center cursor-pointer">
+                                    <div className="w-[80%] h-[90%] absolute bg-black/50 rounded-md" ></div>
+                                    <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-1 h-full rounded-md" />
+                                </div>
+                                <div className='flex-1'>
+                                <p className='text-sm'>{playlist.name}</p>
+                                <p className='text-sm text-gray-500'>{playlist.visibility}</p>
+                                </div>
                                 <Bookmark
                                     size={20}
-                                    onClick={() => handlePlaylist(p, videoId)} />
+                                    onClick={() => handlePlaylist(playlist, itemId)} />
                             </div>
                         ))}
                     <button

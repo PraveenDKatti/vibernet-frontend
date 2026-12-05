@@ -24,7 +24,7 @@ const actionComponents = {
     'Report': Report,
 }
 
-function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
+function ThreeDotMenu({ items = [], itemId, onToggleMenu }) {
     const [isOpen, setIsOpen] = useState(false)
     const [activeAction, setActiveAction] = useState(null)
     const menuRef = useRef(null)
@@ -49,18 +49,17 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             setIsOpen(false)
             setActiveAction({
                 type: item.title,
-                videoId: item.id || videoId,
+                itemId: itemId,
             })
         } else {
             closeMenu()
         }
-
-        const targetVideoId = item.id || videoId
-        if (!isAuthenticated || !targetVideoId) return
+        
+        if (!isAuthenticated || !itemId) return
 
         if (item.title === 'Save to watch later') {
             try {
-                await addToWatchLater(targetVideoId)
+                await addToWatchLater(itemId)
             } catch (err) {
                 console.error(err)
             }
@@ -114,7 +113,7 @@ function ThreeDotMenu({ items = [], videoId, onToggleMenu }) {
             }
             {ActiveAction && (
                 <ActiveAction
-                    videoId={activeAction.videoId}
+                    itemId={activeAction.itemId}
                     onClose={() => {
                         setActiveAction(null)
                         onToggleMenu?.(false)

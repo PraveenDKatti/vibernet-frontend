@@ -83,6 +83,7 @@ const SearchResults = () => {
                                     </div>
                                 </div>
                                 <ThreeDotMenu
+                                    itemId={video._id}
                                     items={[
                                         { title: 'Save to playlist', icon: 'saveToPlaylist' },
                                         { title: 'Save to watch later', icon: 'watchLater' },

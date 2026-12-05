@@ -73,7 +73,7 @@ export default function ProfileVideoFeed({ section }) {
                                         <p className='font-medium'>{playlist.name}</p>
                                         <p className="text-gray-500">{playlist.visibility} playlist</p>
                                     </div>
-                                    <ThreeDotMenu items={menuItems(playlist)} />
+                                    <ThreeDotMenu itemId={playlist._id} items={menuItems(playlist)} />
                                 </div>
                             </div>
                         )
@@ -103,7 +103,7 @@ export default function ProfileVideoFeed({ section }) {
                                             <span>{formatActionTime(video.createdAt)}</span>
                                         </p>
                                     </div>
-                                    <ThreeDotMenu videoId={video._id} items={menuItems(video)} />
+                                    <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
                                 </div>
                             </div>
                         )
