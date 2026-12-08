@@ -1,8 +1,8 @@
 import React from 'react'
 
-function SkeletonLoader() {
+function SkeletonLoader({direct}) {
     return (
-        <div className="p-4 bg-gray-50 h-full w-full rounded-xl shadow-md flex flex-col gap-3 animate-pulse">
+        <div className={`p-4 bg-gray-50 h-full w-full rounded-xl shadow-md flex ${ direct === 'column' ? 'flex-col': 'flex-row' } gap-3 animate-pulse`} >
             <div className="flex-1 bg-gray-200 rounded-md" />
             <div className="flex gap-3 items-center">
                 <div className="w-6 h-6 bg-gray-200 rounded-full shrink-0" />

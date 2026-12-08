@@ -1,13 +1,32 @@
-import { CircleChevronLeft, CircleChevronRight } from 'lucide-react'
 import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
 import usePlaylists from '../../hooks/profile/usePlaylists'
+import ListPage from '../../pages/profile/ListPage'
+import { useSearchParams } from 'react-router-dom';
+import useWatchLater from '../../hooks/profile/useWatchLater';
+import useLikedVideos from '../../hooks/profile/useLikedVideos';
+
 
 export default function PlayList() {
 
+    const [searchParams] = useSearchParams();
+    const list = searchParams.get("list");
+
+    if (list === "watch-list" || list === "liked-list") {
+        let section = {}
+        if (listType === "watch-list") {
+            const watchLater = useWatchLater
+            section = watchLater
+        } else if (listType === "liked-list") {
+            const likedVideos = useLikedVideos
+            section = likedVideos
+        }
+        return <ListPage section={watchLater} />;
+    }
+
     const playlists = usePlaylists()
 
-    const { error, loading, feed, title, subtitle, menuItems,
+    const { error, loading, feed, menuItems, pageTitle,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = playlists
 
@@ -30,38 +49,28 @@ export default function PlayList() {
     )
 
     return (
-        <div className="space-y-4 minh-40">
-            <div className="flex justify-between">
-                <div>
-                    <p className="text-xl font-bold">{title}</p>
-                    <p className="text-sm text-gray-500">{subtitle}</p>
-                </div>
-                <div className="flex text-sm font-medium h-10 space-x-2">
-                    <button className="w-20 rounded-full border border-gray-200">
-                        View all
-                    </button>
-                    <CircleChevronLeft size={40} strokeWidth={0.6} className="text-gray-300" />
-                    <CircleChevronRight size={40} strokeWidth={0.6} className="text-gray-300" />
-                </div>
+        <div className="space-y-4">
+            <div className="space-y-4">
+                <h3 className='text-3xl'>{pageTitle}</h3>
             </div>
             <div className="grid grid-cols-4 gap-4">
-                {feed.map((p) => {
-                    console.log(p)
+                {feed.map((playlist) => {
                     return (
-                    <div key={p._id} className="space-y-2">
-                        <div className="h-38 rounded-md">
-                            <img src={p.videos[0].thumbnail} alt="" />
-                        </div>
-                        <div className="flex space-x-4">
-                            <div className="flex-1">
-                                <p className='font-medium'>{p.name}</p>
-                                <p className="text-gray-500">{p.visibility} playlist</p>
+                        <div key={playlist._id} className="space-y-2">
+                            <div className="h-38 rounded-md">
+                                <img src={playlist.videos[0].thumbnail} alt="" />
                             </div>
-                            <ThreeDotMenu menuItems={menuItems}  />
+                            <div className="flex space-x-4">
+                                <div className="flex-1">
+                                    <p className='font-medium'>{playlist.name}</p>
+                                    <p className="text-gray-500">{playlist.visibility} playlist</p>
+                                </div>
+                                <ThreeDotMenu itemId={playlist._id} menuItems={menuItems(playlist)} />
+                            </div>
                         </div>
-                    </div>
+                    )
+                }
                 )}
-            )}
             </div>
         </div>
     )

@@ -35,6 +35,10 @@ export default function useLikedVideos() {
         },
     ]
 
+    const pageMenuItems = [
+        { title: 'show unavailable videos', icon: 'eye' },
+    ]
+
     return { 
         error, 
         loading, 
@@ -42,6 +46,9 @@ export default function useLikedVideos() {
         title:"Liked Videos",
         subtitle:"videos you liked",
         menuItems,
+        pageMenuItems,
+        pageRoute: 'playlists',
+        searchParams: {list:"liked-list"},
         emptyMessage:"No liked videos",
         fallbackErrorMessage:"something went wrong, couldn't load liked videos"
     }

@@ -47,6 +47,7 @@ export default function usePlaylists() {
         title:"PlayList",
         subtitle:"your created playlists",
         menuItems,
+        pageRoute: 'playlists',
         emptyMessage: "no playlists found",
         fallbackErrorMessage:"something went wrong, couldn't load playlists"
     }

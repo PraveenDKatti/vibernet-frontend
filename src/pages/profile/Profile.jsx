@@ -12,10 +12,10 @@ export default function Profile() {
   const watchLater = useWatchLater()
   const likedVideos = useLikedVideos()
 
-  playlists.feed = playlists.feed.slice(0,4)
-  watchHistory.feed = watchHistory.feed.map(item=>item.video).slice(0,4)
-  watchLater.feed = watchLater.feed.map(item=>item.video).slice(0,4)
-  likedVideos.feed = likedVideos.feed?.slice(0,4)
+  playlists.feed = playlists.feed.slice(0,8)
+  watchHistory.feed = watchHistory.feed.map(item=>item.video).slice(0,8).filter(Boolean)
+  watchLater.feed = watchLater.feed.map(item=>item.video).slice(0,8).filter(Boolean)
+  likedVideos.feed = likedVideos.feed?.slice(0,8).filter(Boolean)
 
   if(!user) return;
 

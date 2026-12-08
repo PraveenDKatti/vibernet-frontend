@@ -8,6 +8,8 @@ import MainLayout from "./layouts/MainLayout";
 import WatchLayout from "./layouts/WatchLayout";
 import AuthLayout from "./layouts/AuthLayout";
 import PageLoader from "./components/common/PageLoader";
+import History from "./pages/profile/History";
+import PlayList from "./pages/profile/PlayList";
 
 // pages
 const Home = lazy(() => import("./pages/Home"));
@@ -46,9 +48,13 @@ export default function App() {
         <Route path="/results" element={<SearchResults />} />
 
         <Route element={<AuthLayout authentication={true} />}>
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/profile/subscriptions" element={<Subscription />} />
-          <Route path="/profile/channels" element={<SubscribedChannels />} />
+          <Route path="/profile">
+            <Route index element={<Profile />} />
+            <Route path="subscriptions" element={<Subscription />} />
+            <Route path="channels" element={<SubscribedChannels />} />
+            <Route path="playlists" element={<PlayList />} />
+            <Route path="history" element={<History />} />
+          </Route>
           <Route path="/upload" element={<UploadVideo />} />
         </Route>
 

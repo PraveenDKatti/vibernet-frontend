@@ -39,6 +39,13 @@ export default function useWatchLater() {
         }
     ]
 
+    const pageMenuItems = [
+        { title: 'show unavailable videos', icon: 'eye' },
+        { title: 'add videos', icon: 'plus' },
+        { title: 'add all to..', icon: 'save' },
+        { title: 'Remove watched videos', icon: 'minus' }
+    ]
+
     return {
         error,
         loading,
@@ -46,6 +53,9 @@ export default function useWatchLater() {
         title: "Watch Later",
         subtitle: "save to watch later",
         menuItems,
+        pageMenuItems,
+        pageRoute: 'playlists',
+        searchParams: {list:"watch-list"},
         emptyMessage: "No videos Found",
         fallbackErrorMessage: "Something went wrong, videos can't be loaded"
     }

@@ -1,5 +1,5 @@
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { createSearchParams, Link, useNavigate } from 'react-router-dom'
 import { formatActionTime } from '../../utils/formatActionTime'
 import { formatCount } from '../../utils/formatCount'
 import ThreeDotMenu from '../ui/ThreeDotMenu'
@@ -7,7 +7,7 @@ import ThreeDotMenu from '../ui/ThreeDotMenu'
 export default function ProfileVideoFeed({ section }) {
 
     const navigate = useNavigate()
-    const { error, loading, feed, title, subtitle, menuItems,
+    const { error, loading, feed, title, subtitle, menuItems, pageRoute, searchParams,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = section
 
@@ -42,6 +42,10 @@ export default function ProfileVideoFeed({ section }) {
         </p>
     )
 
+    const handleNavigation = (pageRoute, searchParams="")=>{
+        const searchString = `?${createSearchParams(searchParams)}`
+        navigate({pathname:pageRoute, search: searchString})
+    }
 
     return (
         <div className="space-y-4 min-h-40">
@@ -51,14 +55,16 @@ export default function ProfileVideoFeed({ section }) {
                     <p className="text-sm text-gray-500">{subtitle}</p>
                 </div>
                 <div className="flex text-sm font-medium h-10 space-x-2">
-                    <button className="w-20 rounded-full border border-gray-200">
+                    <button
+                        onClick={()=>handleNavigation(pageRoute, searchParams)}
+                        className="w-20 rounded-full border border-gray-200">
                         View all
                     </button>
                     <CircleChevronLeft size={40} strokeWidth={0.6} className="text-gray-300" />
                     <CircleChevronRight size={40} strokeWidth={0.6} className="text-gray-300" />
                 </div>
             </div>
-            <div className="grid grid-cols-4 gap-4">
+            <div className="flex grid-cols-4 gap-4">
                 {
                     title === "PlayList" ?
                         feed.map((playlist) => (

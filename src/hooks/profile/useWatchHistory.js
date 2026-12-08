@@ -43,6 +43,8 @@ export default function useWatchHistory() {
         title: "History",
         subtitle: "videos watched",
         menuItems,
+        pageTitle: 'Watch History',
+        pageRoute: 'history',
         emptyMessage: "No history found",
         fallbackErrorMessage: "something went wrong, couldn't load history",
     }
