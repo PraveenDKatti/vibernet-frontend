@@ -2,34 +2,42 @@ import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
 import usePlaylists from '../../hooks/profile/usePlaylists'
 import ListPage from '../../pages/profile/ListPage'
-import { useSearchParams } from 'react-router-dom';
-import useWatchLater from '../../hooks/profile/useWatchLater';
-import useLikedVideos from '../../hooks/profile/useLikedVideos';
-
+import { useSearchParams } from 'react-router-dom'
+import useWatchLater from '../../hooks/profile/useWatchLater'
+import useLikedVideos from '../../hooks/profile/useLikedVideos'
 
 export default function PlayList() {
 
-    const [searchParams] = useSearchParams();
-    const list = searchParams.get("list");
+    const [searchParams] = useSearchParams()
+    const list = searchParams.get("list")
 
-    if (list === "watch-list" || list === "liked-list") {
-        let section = {}
-        if (listType === "watch-list") {
-            const watchLater = useWatchLater
-            section = watchLater
-        } else if (listType === "liked-list") {
-            const likedVideos = useLikedVideos
-            section = likedVideos
-        }
-        return <ListPage section={watchLater} />;
-    }
+    if (list === "watch-list") { return <WatchList /> }
+    if (list === "liked-list") { return <LikedList /> }
+
+    return <AllPlaylists />
+}
+
+function WatchList() {
+    let data = useWatchLater()
+    data.feed = data.feed.filter(Boolean)
+    return <ListPage section={data} />
+}
+
+function LikedList() {
+    let data = useLikedVideos()
+    data.feed = data.feed.filter(Boolean)
+    return <ListPage section={data} />
+}
+
+function AllPlaylists() {
 
     const playlists = usePlaylists()
 
-    const { error, loading, feed, menuItems, pageTitle,
+    let { error, loading, feed, menuItems, pageTitle,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = playlists
 
+    feed = feed.filter(Boolean)
     if (error) {
         return <div>Something went wrong</div>
     }
