@@ -1,88 +1,129 @@
 import { Pause, Search, Trash } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import SkeletonLoader from '../../components/common/SkeletonLoader'
 import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
-import SkeletonLoader from "../../components/common/SkeletonLoader";
-import useWatchHistory from "../../hooks/profile/useWatchHistory";
-import { formatCount } from '../../utils/formatCount';
-import { Link } from 'react-router-dom';
+import useWatchHistory from '../../hooks/profile/useWatchHistory'
+import { formatCount } from '../../utils/formatCount'
 
 export default function History() {
     const watchHistory = useWatchHistory()
-    watchHistory.feed = watchHistory.feed.map(item => item.video).slice(0, 8).filter(Boolean)
-
-    const { error, loading, feed, menuItems, pageTitle,
+    const [query, setQuery] = useState('')
+    const navigate = useNavigate()
+    const {
+        error,
+        loading,
+        feed = [],
+        menuItems,
+        pageTitle,
         emptyMessage = 'Nothing here yet.',
-        fallbackErrorMessage = 'Unable to load content.', } = watchHistory
-
+        fallbackErrorMessage = 'Unable to load content.',
+    } = watchHistory
+    const videos = Array.isArray(feed)
+        ? feed.map((item) => item?.video).filter(Boolean)
+        : []
+    const filteredVideos = videos.filter((video) => {
+        const searchTerm = query.trim().toLowerCase()
+        return !searchTerm
+            || video.title?.toLowerCase().includes(searchTerm)
+            || video.owner?.username?.toLowerCase().includes(searchTerm)
+    })
 
     if (error) {
-        return <div>Something went wrong</div>
-    }
-
-    if (loading && watchHistory.length > 0) {
         return (
-            <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map((_, index) => <SkeletonLoader key={index} />)}
+            <div role="alert" className="py-8 text-center font-medium text-red-600">
+                {error.message || fallbackErrorMessage}
             </div>
         )
     }
 
-    if (!watchHistory) return null;
+    if (loading) {
+        return (
+            <div className="space-y-6 py-6">
+                <div className="h-10 w-48 animate-pulse rounded bg-gray-200" />
+                <div className="grid gap-4">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div key={index} className="h-32">
+                            <SkeletonLoader />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )
+    }
 
-    if (watchHistory.length === 0) return (
-        <p className='text-center'>{emptyMessage} || {fallbackErrorMessage}</p>
-    )
+    if (videos.length === 0) {
+        return <p className="py-12 text-center text-gray-500">{emptyMessage}</p>
+    }
 
     return (
-        <div className="space-y-6">
-            <div className="space-y-4">
-                <h3 className='text-4xl font-medium tracking-tight'> {pageTitle} </h3>
-            </div>
-            <div className='grid grid-cols-8 gap-y-4 gap-x-20'>
-                <div className='col-span-5'>
-                    <div className="flex flex-col gap-4">
-                        {
-                            feed.map((video) => (
-                                <div
-                                    key={video._id}
-                                    onClick={() => navigate(`/watch/${video._id}`)}
-                                    className="flex gap-4"
-                                >
-                                    {console.log(video)}
-                                    <div className="h-32 md:h-38 cursor-pointer">
-                                        <img src={video.thumbnail} className="h-35 w-60 rounded-md" />
-                                    </div>
-                                    <div className="flex-1 space-x-4">
-                                        <p className="max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
-                                        <div className='flex gap-4 text-gray-500 text-sm'>
-                                            <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
-                                                <p className="text-gray-500 text-sm hover:text-gray-700">{video.owner.username}</p>
-                                            </Link>
-                                            <p className="flex space-x-2 text-gray-500 text-sm">{formatCount(video.owner.subscribersCount)}</p>
-                                        </div>
-                                    </div>
-                                    <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
+        <div className="space-y-6 py-6">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{pageTitle}</h1>
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+                <div className="min-w-0 space-y-3">
+                    {filteredVideos.length > 0 ? filteredVideos.map((video) => (
+                        <div
+                            key={video._id}
+                            onClick={() => navigate(`/watch/${video._id}`)}
+                            className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition-colors hover:bg-gray-50 sm:gap-4"
+                        >
+                            <img
+                                src={video.thumbnail}
+                                alt={`${video.title} thumbnail`}
+                                className="aspect-video w-36 shrink-0 rounded-lg object-cover sm:w-48"
+                            />
+                            <div className="min-w-0 flex-1">
+                                <p className="line-clamp-2 font-semibold leading-snug">{video.title}</p>
+                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
+                                    <Link
+                                        to={`/${video.owner.username}`}
+                                        onClick={(event) => event.stopPropagation()}
+                                        className="hover:text-gray-700"
+                                    >
+                                        {video.owner.username}
+                                    </Link>
+                                    <span>{formatCount(video.owner.subscribersCount)} subscribers</span>
                                 </div>
-                            ))
-                        }
-                    </div>
+                            </div>
+                            <div onClick={(event) => event.stopPropagation()}>
+                                <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
+                            </div>
+                        </div>
+                    )) : (
+                        <p className="py-8 text-center text-gray-500">
+                            No videos match "{query}".
+                        </p>
+                    )}
                 </div>
-                <div className='col-span-2 max-h-[70vh]'>
-                    <div className="flex flex-col gap-4 font-medium">
-                        <div className='flex gap-4 border-b-1 pb-2'>
-                            <Search size={20} />
-                            <input type="text" placeholder='Search watch history' />
-                        </div>
-                        <div className='flex gap-4'>
-                            <Trash size={20} />
-                            <button type='button'>Clear all watch history</button>
-                        </div>
-                        <div className='flex gap-4'>
-                            <Pause size={20} />
-                            <button type='button'>Pause watch history</button>
-                        </div>
-                    </div>
-                </div>
+
+                <aside className="h-fit space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                    <label className="flex items-center gap-3 rounded-lg border border-gray-200 px-3 py-2 text-gray-500 focus-within:border-gray-400">
+                        <Search size={18} aria-hidden="true" />
+                        <input
+                            type="search"
+                            aria-label="Search watch history"
+                            placeholder="Search watch history"
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500"
+                        />
+                    </label>
+                    <button
+                        type="button"
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-gray-100"
+                    >
+                        <Trash size={18} aria-hidden="true" />
+                        Clear all watch history
+                    </button>
+                    <button
+                        type="button"
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-gray-100"
+                    >
+                        <Pause size={18} aria-hidden="true" />
+                        Pause watch history
+                    </button>
+                </aside>
             </div>
         </div>
     )
-};
+}

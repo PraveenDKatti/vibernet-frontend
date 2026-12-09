@@ -1,15 +1,54 @@
-import { CircleChevronLeft, CircleChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { createSearchParams, Link, useNavigate } from 'react-router-dom'
 import { formatActionTime } from '../../utils/formatActionTime'
 import { formatCount } from '../../utils/formatCount'
 import ThreeDotMenu from '../ui/ThreeDotMenu'
+import { useEffect, useRef, useState } from 'react'
 
 export default function ProfileVideoFeed({ section }) {
 
+    const listWindow = useRef(null)
+    const feedTrack = useRef(null)
+    const [canScrollPrev, setCanScrollPrev] = useState(false)
+    const [canScrollNext, setCanScrollNext] = useState(false)
     const navigate = useNavigate()
     const { error, loading, feed, title, subtitle, menuItems, pageRoute, searchParams,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = section
+
+    const updateScrollButtons = () => {
+        const viewport = listWindow.current
+        if (!viewport) return
+
+        setCanScrollPrev(viewport.scrollLeft > 1)
+        setCanScrollNext(viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1)
+    }
+    
+    const slideList = (direction) => {
+        const viewport = listWindow.current
+        const track = feedTrack.current
+        const firstCard = track?.firstElementChild
+        if (!viewport || !track || !firstCard) return
+
+        const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0
+        viewport.scrollBy({
+            left: direction * (firstCard.getBoundingClientRect().width + gap),
+            behavior: 'smooth',
+        })
+    }
+
+    useEffect(() => {
+        const viewport = listWindow.current
+        const track = feedTrack.current
+        if (!viewport || !track) return
+
+        updateScrollButtons()
+        const resizeObserver = new ResizeObserver(updateScrollButtons)
+        resizeObserver.observe(viewport)
+        resizeObserver.observe(track)
+
+        return () => resizeObserver.disconnect()
+    }, [feed])
 
     if (error) {
         const message = error?.message || fallbackErrorMessage
@@ -48,7 +87,7 @@ export default function ProfileVideoFeed({ section }) {
     }
 
     return (
-        <div className="space-y-4 min-h-40">
+        <div className="relative space-y-4 min-h-75">
             <div className="flex justify-between">
                 <div>
                     <p className="text-xl font-bold">{title}</p>
@@ -57,22 +96,41 @@ export default function ProfileVideoFeed({ section }) {
                 <div className="flex text-sm font-medium h-10 space-x-2">
                     <button
                         onClick={()=>handleNavigation(pageRoute, searchParams)}
-                        className="w-20 rounded-full border border-gray-200">
+                        className="w-20 hover:bg-gray-200/50 rounded-full border border-gray-200">
                         View all
                     </button>
-                    <CircleChevronLeft size={40} strokeWidth={0.6} className="text-gray-300" />
-                    <CircleChevronRight size={40} strokeWidth={0.6} className="text-gray-300" />
+                    <button
+                        type="button"
+                        onClick={() => slideList(-1)}
+                        disabled={!canScrollPrev}
+                        aria-label="Previous items"
+                        className="flex justify-center items-center hover:bg-gray-200 rounded-full border-1 border-gray-300 h-10 w-10 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <ChevronLeft size={25} strokeWidth={1.5} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => slideList(1)}
+                        disabled={!canScrollNext}
+                        aria-label="Next items"
+                        className="flex justify-center items-center hover:bg-gray-200 rounded-full border-1 border-gray-300 h-10 w-10 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <ChevronRight size={25} strokeWidth={1.5} />
+                    </button>
                 </div>
             </div>
-            <div className="flex grid-cols-4 gap-4">
+            <div
+                ref={listWindow}
+                onScroll={updateScrollButtons}
+                className="w-full @container overflow-x-hidden"
+            >
+                <div ref={feedTrack} className="flex w-max flex-row gap-x-4">
                 {
                     title === "PlayList" ?
                         feed.map((playlist) => (
-                            <div key={playlist._id} className="space-y-2">
-                                <div className="h-38 relative mb-6 flex justify-center cursor-pointer">
+                            <div key={playlist._id} className="w-[min(17rem,100cqw)] shrink-0 space-y-2">
+                                <div className="relative mb-6 flex aspect-video w-full justify-center cursor-pointer">
                                     <div className="w-[85%] h-[90%] absolute top-0 bg-black/30 rounded-xl" ></div>
                                     <div className="w-[90%] h-[90%] absolute top-1.5 bg-gray-800/50 rounded-xl" ></div>
-                                    <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-3 h-full rounded-xl" />
+                                    <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-3 h-full rounded-xl object-cover" />
                                 </div>
                                 <div className="flex space-x-4">
                                     <div className="flex-1">
@@ -89,10 +147,10 @@ export default function ProfileVideoFeed({ section }) {
                             <div
                                 key={video._id}
                                 onClick={() => navigate(`/watch/${video._id}`)}
-                                className="space-y-2"
+                                className="w-[min(17rem,100cqw)] shrink-0 space-y-2"
                             >
-                                <div className="h-38 cursor-pointer">
-                                    <img src={video.thumbnail} className="w-full h-full rounded-xl" />
+                                <div className="aspect-video w-full cursor-pointer">
+                                    <img src={video.thumbnail} className="w-full h-full rounded-xl object-cover" />
                                 </div>
                                 <div className="flex space-x-4">
                                     <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
@@ -115,6 +173,7 @@ export default function ProfileVideoFeed({ section }) {
                         )
                         )
                 }
+                </div>
             </div>
         </div>
     )

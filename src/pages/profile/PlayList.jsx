@@ -25,7 +25,6 @@ function WatchList() {
 
 function LikedList() {
     let data = useLikedVideos()
-    data.feed = data.feed.filter(Boolean)
     return <ListPage section={data} />
 }
 
@@ -59,26 +58,28 @@ function AllPlaylists() {
     return (
         <div className="space-y-4">
             <div className="space-y-4">
-                <h3 className='text-3xl'>{pageTitle}</h3>
+                <h3 className='text-3xl font-medium tracking-tight'>{pageTitle}</h3>
             </div>
             <div className="grid grid-cols-4 gap-4">
-                {feed.map((playlist) => {
-                    return (
-                        <div key={playlist._id} className="space-y-2">
-                            <div className="h-38 rounded-md">
-                                <img src={playlist.videos[0].thumbnail} alt="" />
+                {
+                    feed.map((playlist) => (
+                        <div key={playlist._id} className="w-[min(17rem,100cqw)] shrink-0 space-y-2">
+                            <div className="relative mb-6 flex aspect-video w-full justify-center cursor-pointer">
+                                <div className="w-[85%] h-[90%] absolute top-0 bg-black/30 rounded-xl" ></div>
+                                <div className="w-[90%] h-[90%] absolute top-1.5 bg-gray-800/50 rounded-xl" ></div>
+                                <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-3 h-full rounded-xl object-cover" />
                             </div>
                             <div className="flex space-x-4">
                                 <div className="flex-1">
                                     <p className='font-medium'>{playlist.name}</p>
                                     <p className="text-gray-500">{playlist.visibility} playlist</p>
                                 </div>
-                                <ThreeDotMenu itemId={playlist._id} menuItems={menuItems(playlist)} />
+                                <ThreeDotMenu itemId={playlist._id} items={menuItems(playlist)} />
                             </div>
                         </div>
                     )
+                    )
                 }
-                )}
             </div>
         </div>
     )

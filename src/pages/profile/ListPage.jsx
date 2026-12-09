@@ -10,7 +10,7 @@ export default function ListPage({ section }) {
 
     const { error, loading, feed = [], menuItems, title: pageTitle, pageMenuItems,
         emptyMessage = 'Nothing here yet.',
-        fallbackErrorMessage = 'Unable to load content.', } = section
+        fallbackErrorMessage = 'Unable to load content.', } = section ?? {}
     const { user } = useAuthStore()
     const navigate = useNavigate()
     const videos = Array.isArray(feed)
@@ -18,73 +18,105 @@ export default function ListPage({ section }) {
         : []
 
     if (error) {
-        return <div role="alert">{error.message || fallbackErrorMessage}</div>
+        return (
+            <div role="alert" className="py-8 text-center font-medium text-red-600">
+                {error.message || fallbackErrorMessage}
+            </div>
+        )
     }
 
     if (loading) {
         return (
-            <div className='gap-8'>
-                <div className='w-[30%]'>
-                    <SkeletonLoader className="h-[70vh] w-full" />
+            <div className="flex flex-col gap-6 py-6 lg:flex-row">
+                <div className="h-96 shrink-0 lg:w-80 xl:w-96">
+                    <SkeletonLoader direct="column" />
                 </div>
-                <div className="w-[70%] space-y-4 h-50">
-                    {Array.from({ length: 4 }).map((_, index) => <SkeletonLoader key={index} direct="row" />)}
+                <div className="min-w-0 flex-1 space-y-4">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div key={index} className="h-32">
+                            <SkeletonLoader direct="row" />
+                        </div>
+                    ))}
                 </div>
             </div>
         )
     }
 
-    if (!section) return null;
+    if (!section) return null
 
     if (videos.length === 0) return (
-        <p className='text-center'>{emptyMessage}</p>
+        <p className="py-12 text-center text-gray-500">{emptyMessage}</p>
     )
 
     return (
-        <div className="flex space-x-20 mt-6">
-            <div className='w-[35%] max-h-[85vh] p-5 space-y-6 rounded-2xl bg-black/70'>
-                <img src={videos[0].thumbnail} alt="" className='h-32 md:h-38 w-full rounded-2xl' />
-                <h3 className='text-3xl font-medium text-white tracking-tight'>{pageTitle}</h3>
+        <div className="flex flex-col gap-6 py-6 lg:flex-row lg:items-start lg:gap-8">
+            <aside className="h-fit w-full shrink-0 space-y-5 rounded-2xl bg-gray-900 p-5 sm:p-6 lg:w-80 xl:w-96">
+                <img
+                    src={videos[0].thumbnail}
+                    alt={`${pageTitle} thumbnail`}
+                    className="aspect-video w-full rounded-xl object-cover"
+                />
+                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{pageTitle}</h1>
                 <div className="space-y-4">
                     <div>
                         <p className='text-white'>{user?.fullName}</p>
-                        <p className='text-gray-300'>{videos.length} videos</p>
+                        <p className="text-sm text-gray-300">{videos.length} videos</p>
                     </div>
-                    <div className='flex gap-4'>
-                        <button className='p-2.5 rounded-full bg-white/50'><ArrowDownToLine size={20} /></button>
-                        <button className='p-2.5 rounded-full bg-white/50'><ThreeDotMenu pageMenuItems={pageMenuItems} /></button>
+                    <div className="flex gap-3">
+                        <button
+                            type="button"
+                            aria-label="Download list"
+                            className="rounded-full bg-white/15 p-2.5 text-white transition-colors hover:bg-white/25"
+                        >
+                            <ArrowDownToLine size={20} />
+                        </button>
+                        <div className="rounded-full bg-white/15 p-2.5 text-white transition-colors hover:bg-white/25">
+                            <ThreeDotMenu pageMenuItems={pageMenuItems} />
+                        </div>
                     </div>
-                    <div className='grid grid-cols-2 gap-2 font-medium'>
-                        <button type='button' className='h-9 w-full bg-white rounded-full bg-white text-black'>Play all</button>
-                        <button type='button' className='h-9 w-full bg-white/20 text-gray-200 rounded-full'>Shuffle</button>
+                    <div className="grid grid-cols-2 gap-2 font-medium">
+                        <button type="button" className="h-10 w-full rounded-full bg-white text-black transition-colors hover:bg-gray-200">
+                            Play all
+                        </button>
+                        <button type="button" className="h-10 w-full rounded-full bg-white/15 text-gray-100 transition-colors hover:bg-white/25">
+                            Shuffle
+                        </button>
                     </div>
                 </div>
-            </div>
-            <div className='w-[65%]'>
-                <div className="flex flex-col gap-4">
+            </aside>
+            <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-3">
                     {
                         videos.map((video) => (
                             <div
                                 key={video._id}
                                 onClick={() => navigate(`/watch/${video._id}`)}
-                                className="flex gap-4"
+                                className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition-colors hover:bg-gray-50 sm:gap-4"
                             >
-                                <div className="h-32 md:h-38 w-60 cursor-pointer">
-                                    <img src={video.thumbnail} className="h-full w-full rounded-md" />
-                                </div>
-                                <div className="flex-1 space-x-4">
-                                    <p className="flex-a max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
-                                    <div className='text-gray-500 text-sm'>
-                                        <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
-                                            <p className="text-gray-500 text-sm hover:text-gray-700">{video.owner.username}</p>
+                                <img
+                                    src={video.thumbnail}
+                                    alt={`${video.title} thumbnail`}
+                                    className="aspect-video w-36 shrink-0 rounded-lg object-cover sm:w-48 lg:w-56"
+                                />
+                                <div className="min-w-0 flex-1 space-y-1">
+                                    <p className="line-clamp-2 font-semibold leading-snug">{video.title}</p>
+                                    <div className="text-sm text-gray-500">
+                                        <Link
+                                            to={`/${video.owner.username}`}
+                                            onClick={(event) => event.stopPropagation()}
+                                            className="hover:text-gray-700"
+                                        >
+                                            {video.owner.username}
                                         </Link>
-                                        <p className="flex space-x-2 text-gray-500 text-sm">
+                                        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                                             <span>{formatActionTime(video.createdAt)}</span>
-                                            <span>{formatCount(video.owner.subscribersCount)}</span>
+                                            <span>{formatCount(video.owner.subscribersCount)} subscribers</span>
                                         </p>
                                     </div>
                                 </div>
-                                <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
+                                <div onClick={(event) => event.stopPropagation()}>
+                                    <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
+                                </div>
                             </div>
                         ))
                     }
