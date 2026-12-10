@@ -62,6 +62,7 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
+              onKeyDown={(event)=> event.key === "Enter" ? handleLogin() : "" }
             />
           </div>
 

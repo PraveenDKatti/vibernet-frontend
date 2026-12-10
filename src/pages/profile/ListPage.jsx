@@ -91,7 +91,7 @@ export default function ListPage({ section }) {
                             <div
                                 key={video._id}
                                 onClick={() => navigate(`/watch/${video._id}`)}
-                                className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition-colors hover:bg-gray-50 sm:gap-4"
+                                className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition-colors hover:bg-gray-100 sm:gap-4"
                             >
                                 <img
                                     src={video.thumbnail}

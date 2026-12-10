@@ -56,7 +56,7 @@ function AllPlaylists() {
     )
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 py-6">
             <div className="space-y-4">
                 <h3 className='text-3xl font-medium tracking-tight'>{pageTitle}</h3>
             </div>

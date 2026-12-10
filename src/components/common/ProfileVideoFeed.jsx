@@ -103,7 +103,6 @@ export default function ProfileVideoFeed({ section }) {
                         type="button"
                         onClick={() => slideList(-1)}
                         disabled={!canScrollPrev}
-                        aria-label="Previous items"
                         className="flex justify-center items-center hover:bg-gray-200 rounded-full border-1 border-gray-300 h-10 w-10 disabled:opacity-40 disabled:cursor-not-allowed">
                         <ChevronLeft size={25} strokeWidth={1.5} />
                     </button>
@@ -111,7 +110,6 @@ export default function ProfileVideoFeed({ section }) {
                         type="button"
                         onClick={() => slideList(1)}
                         disabled={!canScrollNext}
-                        aria-label="Next items"
                         className="flex justify-center items-center hover:bg-gray-200 rounded-full border-1 border-gray-300 h-10 w-10 disabled:opacity-40 disabled:cursor-not-allowed">
                         <ChevronRight size={25} strokeWidth={1.5} />
                     </button>
