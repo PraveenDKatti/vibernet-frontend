@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import { NavLink, Outlet, useParams, useNavigate } from "react-router-dom"
-import { getUserChannelSubscribers, toggleSubscription } from "../../api/subscription.api"
+import { subscribeChannel, unsubscribeChannel } from "../../api/subscription.api"
 import { channelProfile } from "../../api/user.api"
 import useAuthStore from "../../store/authStore"
 import LoadingScreen from "../../components/common/LoadingScreen"
@@ -32,9 +32,7 @@ export default function Channel() {
                 const resChannel = await channelProfile(username);
                 setChannel(resChannel.data);
                 setIsSubscribed(resChannel.data.isSubscribed || false);
-
-                const resSubscriber = await getUserChannelSubscribers(username);
-                setSubscribers(resSubscriber.data.count || 0);
+                setSubscribers(resChannel.data.subscribersCount || 0);
             } catch (error) {
                 console.error("Failed to fetch channel data:", error);
             } finally {
@@ -47,23 +45,23 @@ export default function Channel() {
         }
     }, [username]);
 
-    const handleToggleSubscription = async () => {
+    const handleSubscription = async (e) => {
         if (!user) {
             navigate("/login");
             return;
         }
 
         try {
-            // Optimistic update
             const newIsSubscribed = !isSubscribed;
             setIsSubscribed(newIsSubscribed);
             setSubscribers(prev => prev + (newIsSubscribed ? 1 : -1));
 
-            // Call API
-            await toggleSubscription(username);
+            if (e.currentTarget.textContent === "Subscribe") {
+                await subscribeChannel(username);
+            } else if(e.currentTarget.textContent === "Subscribed") {
+                await unsubscribeChannel(username);
+            }
         } catch (error) {
-            console.error("Failed to toggle subscription:", error);
-            // Revert state if failed
             setIsSubscribed(prev => !prev);
             setSubscribers(prev => prev + (isSubscribed ? -1 : 1));
         }
@@ -100,28 +98,28 @@ export default function Channel() {
                     {/* Channel Header */}
                     <div className="md:flex items-center justify-between space-y-4">
                         <div className="flex items-center gap-4">
-                        <img
-                            src={channel.avatar}
-                            alt="avatar"
-                            className="rounded-full w-20 h-20 md:w-40 md:h-40 object-cover"
-                        />
+                            <img
+                                src={channel.avatar}
+                                alt="avatar"
+                                className="rounded-full w-20 h-20 md:w-40 md:h-40 object-cover"
+                            />
 
-                        <div className="flex-1 space-y-1 md:space-y-2">
-                            <p className="text-4xl font-bold">{channel.fullName}</p>
+                            <div className="flex-1 space-y-1 md:space-y-2">
+                                <p className="text-4xl font-bold">{channel.fullName}</p>
 
-                            <div className="md:flex text-sm space-x-1 text-gray-500">
-                                <p>@{channel.username}</p>
-                                <span className="hidden md:inline">•</span>
-                                <p>{subscribers} followers</p>
+                                <div className="md:flex text-sm space-x-1 text-gray-500">
+                                    <p>@{channel.username}</p>
+                                    <span className="hidden md:inline">•</span>
+                                    <p>{subscribers} followers</p>
+                                </div>
+
+                                <div className="flex text-gray-500 text-sm">
+                                    <p>More about this channel</p>
+                                    <p className="ml-1 cursor-pointer hover:underline">
+                                        ...more
+                                    </p>
+                                </div>
                             </div>
-
-                            <div className="flex text-gray-500 text-sm">
-                                <p>More about this channel</p>
-                                <p className="ml-1 cursor-pointer hover:underline">
-                                    ...more
-                                </p>
-                            </div>
-                        </div>
                         </div>
 
                         {/* Action Button */}
@@ -135,10 +133,10 @@ export default function Channel() {
                                 </button>
                             ) : (
                                 <button
-                                    onClick={handleToggleSubscription}
+                                    onClick={(e) => handleSubscription(e)}
                                     className={`rounded-full px-4 py-2 w-full md:auto transition font-medium ${isSubscribed
-                                            ? "bg-gray-200 text-black hover:bg-gray-300"
-                                            : "bg-black text-white hover:bg-gray-800"
+                                        ? "bg-gray-200 text-black hover:bg-gray-300"
+                                        : "bg-black text-white hover:bg-gray-800"
                                         }`}
                                 >
                                     {isSubscribed ? "Subscribed" : "Subscribe"}
@@ -176,7 +174,7 @@ export default function Channel() {
                 <Outlet context={{ channel, isOwner }} />
             </div>
 
-            { loading && <LoadingScreen /> }
+            {loading && <LoadingScreen />}
         </div>
     );
 }

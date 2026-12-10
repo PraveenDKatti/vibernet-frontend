@@ -1,11 +1,11 @@
 import client from "./client";
 
-export const toggleSubscription = (username) =>
+export const subscribeChannel = (username) =>
   client.post(`/subscriptions/${username}`).then(res => res.data)
 
 
-export const getUserChannelSubscribers = (username) =>
-  client.get(`/subscriptions/${username}`).then(res => res.data)
+export const unsubscribeChannel = (username) =>
+  client.delete(`/subscriptions/${username}`).then(res => res.data)
 
 
 export const getSubscribedChannels = () =>

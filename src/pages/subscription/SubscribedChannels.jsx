@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, List, LayoutGrid, ChevronDown } from 'lucide-react'
-import { getSubscribedChannels, toggleSubscription } from '../../api/subscription.api'
+import { getSubscribedChannels, unsubscribeChannel } from '../../api/subscription.api'
 import MenuModal from '../../components/ui/MenuModal'
 import LoadingScreen from '../../components/common/LoadingScreen'
 
@@ -16,7 +16,6 @@ export default function SubscribedChannels() {
         async function fetchChannelsData() {
             try {
                 const response = await getSubscribedChannels()
-                // Ensure we map over data and add a default local notification setting if it doesn't exist
                 const updatedData = (response?.data || []).map(c => ({
                     ...c,
                     notificationPreference: "All" // Fallback if backend doesn't provide this yet
@@ -34,8 +33,7 @@ export default function SubscribedChannels() {
     async function handleSubscriptionOption(item, targetChannel) {
         if (item.label === "Unsubscribe") {
             try {
-                await toggleSubscription(targetChannel.channelDetails.username)
-                // Remove the channel entirely from the local UI list upon unsubscribing
+                await unsubscribeChannel(targetChannel.channelDetails.username)
                 setChannels(prev => prev.filter(c => c.channelDetails._id !== targetChannel.channelDetails._id))
             } catch (error) {
                 console.error("Failed to unsubscribe", error)
@@ -51,10 +49,6 @@ export default function SubscribedChannels() {
                     : c
             )
         )
-        
-        //Future updates
-        // Call an API here to save the notification preference to the backend if applicable
-        // await updateNotificationPreference(targetChannel.channelDetails.username, item.label)
     }
 
     return (
@@ -85,7 +79,6 @@ export default function SubscribedChannels() {
             )}
 
             {/* Channels Layout */}
-            {/* Quick tip: You have a layout state ('grid' vs 'list') but you aren't changing your Tailwind classes here! */}
             <div className={layout === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}>
                 {channels.map((c) => (
                     <div
@@ -97,7 +90,7 @@ export default function SubscribedChannels() {
                             <img
                                 src={c.channelDetails.avatar}
                                 alt={c.channelDetails.username}
-                                className='w-16 h-16 rounded-full object-cover' // Adjusted size from w-35/h-35 which are non-standard tailwind sizes
+                                className='w-16 h-16 rounded-full object-cover' 
                             />
 
                             <div className='space-y-1'>
@@ -117,7 +110,6 @@ export default function SubscribedChannels() {
                                 <button className='flex justify-between items-center bg-zinc-200/60 hover:bg-zinc-200 rounded-full w-40 p-3 text-sm font-medium transition-all'>
                                     <span className='flex space-x-2 items-center'>
                                         <Bell size={16} />
-                                        {/* Reads directly from individual item state instead of global state */}
                                         <span>{c.notificationPreference || "All"}</span>
                                     </span> 
                                     <ChevronDown size={16} />

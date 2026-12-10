@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ThumbsUp, ThumbsDown, Forward, Bookmark } from 'lucide-react'
 import { formatActionTime } from "../../utils/formatActionTime"
-import { toggleSubscription } from '../../api/subscription.api'
+import { subscribeChannel, unsubscribeChannel } from '../../api/subscription.api'
 import { toggleLikeReaction } from '../../api/like.api'
 import useVideoStore from '../../store/videoStore'
 import { formatCount } from '../../utils/formatCount'
@@ -16,16 +16,21 @@ export default function VideoInfo() {
     const updateLikeStatus = useVideoStore((s) => s.updateLikeStatus)
 
     const viewsCount = formatCount(video?.views)
-    const subscriberCount = formatCount(video?.owner?.subscribers | 0)
+    const subscriberCount = formatCount(video?.owner?.subscribersCount | 0)
     const [isOpen, setIsOpen] = useState(false)
     const [toggleMenu, setToggleMenu] = useState(false)
 
     const videoId = video?._id || null
-   
-    const handleSubscription = async () => {
+
+    const handleSubscription = async (e) => {
         try {
-            const res = await toggleSubscription(video?.owner.username)
-            updateSubscriptionStatus(res.data.subscribed)
+            if (e.currentTarget.textContent === "Subscribe") {
+                const res = await unsubscribeChannel(video?.owner.username)
+                updateSubscriptionStatus(res.data.subscribed)
+            } else if (e.currentTarget.textContent === "Unsubscribe") {
+                const res = await subscribeChannel(video?.owner.username)
+                updateSubscriptionStatus(res.data.subscribed)
+            }
         } catch (error) {
             console.error(error);
         }
@@ -60,7 +65,7 @@ export default function VideoInfo() {
                             <p className='text-gray-500 text-sm'>{subscriberCount} subscribers</p>
                         </div>
                         <button
-                            onClick={handleSubscription}
+                            onClick={(e) => handleSubscription(e)}
                             className={`rounded-full ${video.owner.isSubscribed ? "bg-zinc-200 text-black" : "bg-black text-white"} text-sm font-semibold px-3 py-2 h-9`}
                         >{video.owner.isSubscribed ? "Unsubscribe" : "Subscribe"}</button>
                     </div>
@@ -82,10 +87,10 @@ export default function VideoInfo() {
                             </div>
                         </div>
                         <div className='relative' >
-                            <button onClick={()=>setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
+                            <button onClick={() => setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
                                 <Bookmark size={20} />
                             </button>
-                            {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={()=>setToggleMenu(false)} />}
+                            {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={() => setToggleMenu(false)} />}
                         </div>
                         <div>
                             <button
@@ -97,12 +102,12 @@ export default function VideoInfo() {
                                 <Forward size={20} />
                             </button>
                         </div>
-                        <ThreeDotMenu 
+                        <ThreeDotMenu
                             itemId={videoId}
                             items={[
-                                {title:'Report', icon:'report'},
-                                {title:'Download', icon:'download'}
-                            ]}/>
+                                { title: 'Report', icon: 'report' },
+                                { title: 'Download', icon: 'download' }
+                            ]} />
                     </div>
                 </div>
                 <div className='rounded-2xl bg-zinc-100 text-sm p-3'>
@@ -123,7 +128,7 @@ export default function VideoInfo() {
                             <img src={video.owner.avatar} className='rounded-full bg-yellow-500 h-10 w-10 hover:opacity-85 transition' />
                         </Link>
                         <button
-                            onClick={handleSubscription}
+                            onClick={(e)=>handleSubscription(e)}
                             className={`rounded-full ${video.owner.isSubscribed ? "bg-zinc-200 text-black" : "bg-black text-white"} text-sm font-semibold px-3 py-2 h-9`}
                         >{video.owner.isSubscribed ? "Unsubscribe" : "Subscribe"}</button>
                     </div>
@@ -142,10 +147,10 @@ export default function VideoInfo() {
                                 onClick={() => handleReaction(videoId, "dislike")} />
                         </div>
                         <div className='relative' >
-                            <button onClick={()=>setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
+                            <button onClick={() => setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
                                 <Bookmark size={20} />
                             </button>
-                            {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={()=>setToggleMenu(false)} />}
+                            {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={() => setToggleMenu(false)} />}
                         </div>
                         <div>
                             <button
@@ -157,12 +162,12 @@ export default function VideoInfo() {
                                 <Forward size={20} />
                             </button>
                         </div>
-                        <ThreeDotMenu 
+                        <ThreeDotMenu
                             itemId={videoId}
                             items={[
-                                {title:'Report', icon:'report'},
-                                {title:'Download', icon:'download'}
-                            ]}/>
+                                { title: 'Report', icon: 'report' },
+                                { title: 'Download', icon: 'download' }
+                            ]} />
                     </div>
                 </div>
             </div>
