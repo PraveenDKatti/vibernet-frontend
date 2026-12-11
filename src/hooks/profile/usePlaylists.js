@@ -49,7 +49,7 @@ export default function usePlaylists() {
         menuItems,
         pageTitle: 'PlayLists',
         pageRoute: 'playlists',
-        emptyMessage: "no playlists found",
+        emptyMessage: "No playlists found",
         fallbackErrorMessage:"something went wrong, couldn't load playlists"
     }
 }

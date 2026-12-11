@@ -3,8 +3,8 @@ import Modal from '../ui/Modal'
 import useAuthStore from '../../store/authStore'
 import { createPlaylist, addVideoToPlaylist, getMyPlaylists } from '../../api/playlist.api'
 import { Bookmark } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import useClickOutside from '../../hooks/useClickOutside'
+import SubscribePrompt from '../common/SubscribePrompt'
 
 function SaveToPlaylist({onClose, itemId}) {
     const [playlists, setPlaylists] = useState([])
@@ -13,7 +13,6 @@ function SaveToPlaylist({onClose, itemId}) {
     const [isOpen, setIsOpen] = useState(false)
 
     const { isAuthenticated } = useAuthStore()
-    const navigate = useNavigate()
     const playlistRef = useRef(null)
 
     const fetchPlaylists = useCallback(async()=>{
@@ -28,7 +27,7 @@ function SaveToPlaylist({onClose, itemId}) {
 
     const handlePlaylist = async (playlist, itemId) => {
         try {
-            const response = await addVideoToPlaylist(playlist._id, itemId)
+            await addVideoToPlaylist(playlist._id, itemId)
         } catch (err) {
             console.error(err)
         }
@@ -50,13 +49,10 @@ function SaveToPlaylist({onClose, itemId}) {
     return (
         <div ref={playlistRef}>{
             !isAuthenticated ?
-                <div className='absolute left-8 bottom-8 text-center shadow-md bg-white p-4 w-50 md:w-75 space-y-4 rounded-md'>
-                    <h3 className='text-md'>Want to watch this again later?</h3>
-                    <p className='text-sm'>Sign in to add this video to a playlist.</p>
-                    <button
-                        onClick={() => navigate('/login')}
-                        className='bg-black text-white w-full rounded-full p-3'>Log in</button>
-                </div>
+                <SubscribePrompt
+                    title='Want to watch this again later?'
+                    label='Sign in to add this video to a playlist.'
+                />
                 :
                 <div className='absolute bottom-9 shadow-md bg-white p-3 w-50 md:w-75 space-y-4 rounded-md'>
                     <p className='font-medium'>Save to..</p>

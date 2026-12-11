@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ThumbsUp, ThumbsDown, Forward, Bookmark } from 'lucide-react'
+import { Forward, Bookmark, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { formatActionTime } from "../../utils/formatActionTime"
 import { subscribeChannel, unsubscribeChannel } from '../../api/subscription.api'
 import { toggleLikeReaction } from '../../api/like.api'
@@ -9,6 +9,8 @@ import { formatCount } from '../../utils/formatCount'
 import ThreeDotMenu from '../ui/ThreeDotMenu'
 import SaveToPlaylist from '../action/SaveToPlaylist'
 import ShareVideo from '../action/ShareVideo'
+import useAuthStore from '../../store/authStore'
+import SubscribePrompt from '../common/SubscribePrompt'
 
 export default function VideoInfo() {
     const video = useVideoStore((s) => s.currentVideo)
@@ -16,19 +18,28 @@ export default function VideoInfo() {
     const updateLikeStatus = useVideoStore((s) => s.updateLikeStatus)
 
     const viewsCount = formatCount(video?.views)
-    const subscriberCount = formatCount(video?.owner?.subscribersCount | 0)
+    const subscriberCount = formatCount(video?.owner?.subscribersCount || 0)
     const [isOpen, setIsOpen] = useState(false)
     const [toggleMenu, setToggleMenu] = useState(false)
+    const [isPromptOpen, setIsPromptOpen] = useState(null)
 
+
+    const { isAuthenticated } = useAuthStore()
     const videoId = video?._id || null
 
     const handleSubscription = async (e) => {
+        if (!isAuthenticated) {
+            setIsPromptOpen('subscribe')
+            return
+        }
         try {
             if (e.currentTarget.textContent === "Subscribe") {
-                const res = await unsubscribeChannel(video?.owner.username)
+                const res = await subscribeChannel(video?.owner.username)
+                console.log(res)
                 updateSubscriptionStatus(res.data.subscribed)
             } else if (e.currentTarget.textContent === "Unsubscribe") {
-                const res = await subscribeChannel(video?.owner.username)
+                const res = await unsubscribeChannel(video?.owner.username)
+                console.log(res)
                 updateSubscriptionStatus(res.data.subscribed)
             }
         } catch (error) {
@@ -39,6 +50,10 @@ export default function VideoInfo() {
     if (!video) return;
 
     const handleReaction = async (videoId, type) => {
+        if (!isAuthenticated) {
+            setIsPromptOpen(type)
+            return
+        }
         try {
             const res = await toggleLikeReaction({
                 targetId: videoId,
@@ -64,32 +79,41 @@ export default function VideoInfo() {
                             <Link to={`/${video.owner.username}`} className="font-semibold hover:underline">{video.owner.username}</Link>
                             <p className='text-gray-500 text-sm'>{subscriberCount} subscribers</p>
                         </div>
-                        <button
-                            onClick={(e) => handleSubscription(e)}
-                            className={`rounded-full ${video.owner.isSubscribed ? "bg-zinc-200 text-black" : "bg-black text-white"} text-sm font-semibold px-3 py-2 h-9`}
-                        >{video.owner.isSubscribed ? "Unsubscribe" : "Subscribe"}</button>
+                        <div className='relative'>
+                            <button
+                                onClick={(e) => handleSubscription(e)}
+                                className={`rounded-full ${video.owner.isSubscribed ? "bg-zinc-200 text-black" : "bg-black text-white"} text-sm font-semibold px-3 py-2 h-9`}
+                            >{video.owner.isSubscribed ? "Unsubscribe" : "Subscribe"}</button>
+                            {isPromptOpen === 'subscribe' && <SubscribePrompt action="subscribe" onClose={() => setIsPromptOpen(null)} />}
+                        </div>
                     </div>
                     <div className='flex items-center space-x-2 font-semibold text-md h-9'>
-                        <div className='flex items-center bg-gray-100 rounded-full px-3 py-2'>
-                            <div className='flex space-x-2 cursor-pointer'>
-                                <ThumbsUp
-                                    size={20}
-                                    fill={video.isLiked ? "black" : "white"}
-                                    onClick={() => handleReaction(videoId, "like")} />
-                                <p className="text-gray-500">{video.likesCount || 0}</p>
-                            </div>
-                            <div className='h-5 w-[2px] mx-2 bg-gray-300' />
-                            <div className='cursor-pointer'>
-                                <ThumbsDown
-                                    size={20}
-                                    fill={video.isDisliked ? "black" : "white"}
-                                    onClick={() => handleReaction(videoId, "dislike")} />
-                            </div>
+                        <div>
+                            <button
+                                onClick={() => handleReaction(videoId, "like")}
+                                className="relative bg-gray-100 cursor-pointer rounded-l-full border-r-1 border-gray-300 px-3 py-2">
+                                <div className="flex space-x-2" >
+                                    <ThumbsUp size={20} fill={video.isLiked ? "black" : "white"} />
+                                    <p className="text-gray-500">{video.likesCount || 0}</p>
+                                </div>
+                                {isPromptOpen === 'like' && <SubscribePrompt action="like" onClose={() => setIsPromptOpen(null)} />}
+                            </button>
+                            <button
+                                onClick={() => handleReaction(videoId, "dislike")}
+                                className='relative bg-gray-100 cursor-pointer rounded-r-full px-3 py-2'>
+                                <ThumbsDown size={20} fill={video.isDisliked ? "black" : "white"} />
+                                {isPromptOpen === 'dislike' && <SubscribePrompt action="dislike" onClose={() => setIsPromptOpen(null)} />}
+                            </button>
                         </div>
                         <div className='relative' >
-                            <button onClick={() => setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
+                            <button
+                                type='button'
+                                aria-label='Save to PlayList'
+                                onClick={() => setToggleMenu(!toggleMenu)}
+                                className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
                                 <Bookmark size={20} />
                             </button>
+
                             {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={() => setToggleMenu(false)} />}
                         </div>
                         <div>
@@ -128,24 +152,26 @@ export default function VideoInfo() {
                             <img src={video.owner.avatar} className='rounded-full bg-yellow-500 h-10 w-10 hover:opacity-85 transition' />
                         </Link>
                         <button
-                            onClick={(e)=>handleSubscription(e)}
+                            onClick={(e) => handleSubscription(e)}
                             className={`rounded-full ${video.owner.isSubscribed ? "bg-zinc-200 text-black" : "bg-black text-white"} text-sm font-semibold px-3 py-2 h-9`}
                         >{video.owner.isSubscribed ? "Unsubscribe" : "Subscribe"}</button>
                     </div>
                     <div className='flex items-center gap-2 font-semibold text-md h-9'>
-                        <div className='flex space-x-2'>
-                            <ThumbsUp
-                                size={20}
-                                fill={video.isLiked ? "black" : "white"}
-                                onClick={() => handleReaction(videoId, "like")} />
-                            <p className="text-gray-500">{video.likesCount || 0}</p>
-                        </div>
-                        <div>
-                            <ThumbsDown
-                                size={20}
-                                fill={video.isDisliked ? "black" : "white"}
-                                onClick={() => handleReaction(videoId, "dislike")} />
-                        </div>
+                        <button
+                            onClick={() => handleReaction(videoId, "like")}
+                            className="relative bg-gray-100 cursor-pointer rounded-l-full border-r-1 border-gray-300 px-3 py-2">
+                            <div className="flex space-x-2" >
+                                <ThumbsUp size={20} fill={video.isLiked ? "black" : "white"} />
+                                <p className="text-gray-500">{video.likesCount || 0}</p>
+                            </div>
+                            {isPromptOpen === 'like' && <SubscribePrompt action="like" onClose={() => setIsPromptOpen(null)} />}
+                        </button>
+                        <button
+                            onClick={() => handleReaction(videoId, "dislike")}
+                            className='relative bg-gray-10 cursor-pointer rounded-r-full px-3 py-2'>
+                            <ThumbsDown size={20} fill={video.isDisliked ? "black" : "white"} />
+                            {isPromptOpen === 'dislike' && <SubscribePrompt action="dislike" onClose={() => setIsPromptOpen(null)} />}
+                        </button>
                         <div className='relative' >
                             <button onClick={() => setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
                                 <Bookmark size={20} />
