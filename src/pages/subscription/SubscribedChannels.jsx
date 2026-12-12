@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, List, LayoutGrid, ChevronDown } from 'lucide-react'
+import { Bell, ChevronDown } from 'lucide-react'
 import { getSubscribedChannels, unsubscribeChannel } from '../../api/subscription.api'
 import MenuModal from '../../components/ui/MenuModal'
 import LoadingScreen from '../../components/common/LoadingScreen'
+import { formatCount } from '../../utils/formatCount'
 
 export default function SubscribedChannels() {
-    const [layout, setLayout] = useState('grid') // 'grid' | 'list'
+    const [sortType, setSortType] = useState('A-Z') // 'A-Z' | 'latest'
     const [channels, setChannels] = useState([])
     const [loading, setLoading] = useState(true) // Added loading state
 
@@ -57,84 +58,100 @@ export default function SubscribedChannels() {
             <div className='flex justify-between items-center h-20'>
                 <p className='text-4xl font-bold'>All subscriptions</p>
 
-                <div className='flex gap-4'>
-                    <List
-                        size={20}
-                        onClick={() => setLayout('list')}
-                        className={`cursor-pointer ${layout === 'list' ? 'text-black' : 'text-gray-400'}`}
-                    />
-                    <LayoutGrid
-                        size={20}
-                        onClick={() => setLayout('grid')}
-                        className={`cursor-pointer ${layout === 'grid' ? 'text-black' : 'text-gray-400'}`}
-                    />
-                </div>
+                <MenuModal
+                    definer={
+                        <button className='flex justify-between items-center bg-zinc-200/60 hover:bg-zinc-200 rounded-full w-40 p-3 text-sm font-medium transition-all'>
+                            <span className='flex space-x-2 items-center'>
+                                <span>{sortType}</span>
+                            </span>
+                            <ChevronDown size={16} />
+                        </button>
+                    }
+                >
+                    {[
+                        { label: "A-Z" },
+                        { label: "Latest" },
+                    ].map((item, index) => (
+                        <button
+                            key={index}
+                            onClick={() => setSortType(item.label)}
+                            className="w-35 flex items-center justify-between px-4 py-2.5 text-left hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+                        >
+                            <span className="flex gap-4 items-center">{item.label}</span>
+                        </button>
+                    ))}
+                </MenuModal>
             </div>
 
             {/* Empty State */}
-            {channels.length === 0 && (
-                <p className="mt-20 text-center text-xl font-semibold">
-                    You haven't subscribed to anyone yet.
-                </p>
-            )}
+            {
+                channels.length === 0 && (
+                    <p className="mt-20 text-center text-xl font-semibold">
+                        You haven't subscribed to anyone yet.
+                    </p>
+                )
+            }
 
             {/* Channels Layout */}
-            <div className={layout === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}>
-                {channels.map((c) => (
-                    <div
-                        key={c.channelDetails._id}
-                        className="flex justify-between items-center p-4 border border-zinc-100 rounded-xl"
-                    >
-                        {/* Left Section */}
-                        <div onClick={() => navigate(`/:${c.channelDetails.username}`)} className='flex gap-4 items-center cursor-pointer'>
-                            <img
-                                src={c.channelDetails.avatar}
-                                alt={c.channelDetails.username}
-                                className='w-16 h-16 rounded-full object-cover' 
-                            />
-
-                            <div className='space-y-1'>
-                                <p className='font-semibold'>{c.channelDetails.fullName}</p>
-                                <div className='flex gap-2 text-sm text-gray-600'>
-                                    <p>@{c.channelDetails.username}</p>
-                                    <span>•</span>
-                                    <p>{c.channelDetails.subscribersCount} subscribers</p>
-                                </div>
-                                <p className='text-sm text-gray-500 line-clamp-1'>{c.channelDetails.description}</p>
-                            </div>
-                        </div>
-
-                        {/* Subscription Settings */}
-                        <MenuModal 
-                            definer={
-                                <button className='flex justify-between items-center bg-zinc-200/60 hover:bg-zinc-200 rounded-full w-40 p-3 text-sm font-medium transition-all'>
-                                    <span className='flex space-x-2 items-center'>
-                                        <Bell size={16} />
-                                        <span>{c.notificationPreference || "All"}</span>
-                                    </span> 
-                                    <ChevronDown size={16} />
-                                </button>
-                            }
+            <div className='space-y-6'>
+                {channels.map((c) => {
+                    const subscribersCount = formatCount(c.channelDetails.subscribersCount)
+                    return (
+                        <div
+                            key={c.channelDetails._id}
+                            className="flex justify-between items-center"
                         >
-                            {[
-                                { icon: <Bell size={18} />, label: "All" },
-                                { icon: <Bell size={18} />, label: "Personalized" },
-                                { icon: <Bell size={18} />, label: "None" },
-                                { icon: <Bell size={18} />, label: "Unsubscribe" },
-                            ].map((item, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => handleSubscriptionOption(item, c)}
-                                    className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
-                                >
-                                    <span className="flex gap-4 items-center">{item.icon} {item.label}</span>
-                                </button>
-                            ))}
-                        </MenuModal>
-                    </div>
-                ))}
+                            {/* Left Section */}
+                            <div onClick={() => navigate(`/${c.channelDetails.username}`)} className='flex gap-4 items-center cursor-pointer'>
+                                <img
+                                    src={c.channelDetails.avatar}
+                                    alt={c.channelDetails.username}
+                                    className='w-26 h-26 rounded-full object-cover'
+                                />
+                                <div className='space-y-1'>
+                                    <p className='font-semibold'>{c.channelDetails.fullName}</p>
+                                    <div className='flex gap-2 text-sm text-gray-600'>
+                                        <p>@{c.channelDetails.username}</p>
+                                        <span>•</span>
+                                        <p>{subscribersCount} subscribers</p>
+                                        <p>{console.log(c)}</p>
+                                    </div>
+                                    <p className='text-sm text-gray-500 line-clamp-1'>{c.channelDetails.description}</p>
+                                </div>
+                            </div>
+
+                            {/* Subscription Settings */}
+                            <MenuModal
+                                definer={
+                                    <button className='flex justify-between items-center bg-zinc-200/60 hover:bg-zinc-200 rounded-full w-40 p-3 text-sm font-medium transition-all'>
+                                        <span className='flex space-x-2 items-center'>
+                                            <Bell size={16} />
+                                            <span>{c.notificationPreference || "All"}</span>
+                                        </span>
+                                        <ChevronDown size={16} />
+                                    </button>
+                                }
+                            >
+                                {[
+                                    { icon: <Bell size={18} />, label: "All" },
+                                    { icon: <Bell size={18} />, label: "Personalized" },
+                                    { icon: <Bell size={18} />, label: "None" },
+                                    { icon: <Bell size={18} />, label: "Unsubscribe" },
+                                ].map((item, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => handleSubscriptionOption(item, c)}
+                                        className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+                                    >
+                                        <span className="flex gap-4 items-center">{item.icon} {item.label}</span>
+                                    </button>
+                                ))}
+                            </MenuModal>
+                        </div>
+                    )
+                })}
                 {loading && <LoadingScreen />}
             </div>
-        </div>
+        </div >
     )
 }

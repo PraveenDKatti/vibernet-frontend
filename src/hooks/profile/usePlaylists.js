@@ -44,7 +44,7 @@ export default function usePlaylists() {
         error, 
         loading, 
         feed:playlists, 
-        title:"PlayList",
+        title:"PlayLists",
         subtitle:"your created playlists",
         menuItems,
         pageTitle: 'PlayLists',

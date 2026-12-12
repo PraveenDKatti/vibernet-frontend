@@ -151,7 +151,7 @@ export default function ProfileVideoFeed({ section }) {
             >
                 <div ref={feedTrack} className="flex w-max flex-row gap-x-4">
                     {
-                        title === "PlayList" ?
+                        title === "PlayLists" ?
                             feed.map((playlist) => (
                                 <div key={playlist._id} className="w-[min(17rem,100cqw)] shrink-0 space-y-2">
                                     <div className="relative mb-6 flex aspect-video w-full justify-center cursor-pointer">

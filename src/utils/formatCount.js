@@ -9,15 +9,15 @@ export const formatCount = (totalCount) => {
     const thousand = 1000
 
     if (totalCount >= billion) {
-        return (totalCount / billion).toFixed(1) + 'B'
+        return (totalCount / billion).toFixed(2) + 'B'
     }
     
     if (totalCount >= million) {
-        return (totalCount / million).toFixed(1) + 'M'
+        return (totalCount / million).toFixed(2) + 'M'
     }
     
     if (totalCount >= thousand) {
-        return (totalCount / thousand).toFixed(1) + 'K'
+        return (totalCount / thousand).toFixed(2) + 'K'
     }
 
     return totalCount.toString()
