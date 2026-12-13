@@ -109,12 +109,15 @@ export default function VideoInfo() {
                             <button
                                 type='button'
                                 aria-label='Save to PlayList'
-                                onClick={() => setToggleMenu(!toggleMenu)}
+                                onClick={() => {
+                                    setIsPromptOpen('playlist')
+                                    setToggleMenu(!toggleMenu)
+                                }}
                                 className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>
                                 <Bookmark size={20} />
                             </button>
-
                             {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={() => setToggleMenu(false)} />}
+                            {isPromptOpen === 'playlist' && <SubscribePrompt action="playlist" onClose={() => setIsPromptOpen(null)} />}
                         </div>
                         <div>
                             <button

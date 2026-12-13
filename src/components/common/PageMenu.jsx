@@ -22,7 +22,6 @@ export default function PageMenu() {
                         {[
                             { icon: <Moon size={18} />, label: "Appearance:", toggle: true },
                             { icon: <Languages size={18} />, label: "Display Language:", toggle: true },
-                            { icon: <Settings size={18} />, label: "Settings:", extra: "", hasBorder: true },
                             { icon: <Info size={18} />, label: "Help" },
                             { icon: <MessageSquareWarning size={18} />, label: "Feedback" },
                         ].map((item, index) => (
