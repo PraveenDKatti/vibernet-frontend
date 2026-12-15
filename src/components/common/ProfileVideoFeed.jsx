@@ -1,9 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { createSearchParams, Link, useNavigate } from 'react-router-dom'
-import { formatActionTime } from '../../utils/formatActionTime'
-import { formatCount } from '../../utils/formatCount'
+import { createSearchParams, useNavigate } from 'react-router-dom'
 import ThreeDotMenu from '../ui/ThreeDotMenu'
 import { useEffect, useRef, useState } from 'react'
+import VideoCard from './VideoCard'
 
 export default function ProfileVideoFeed({ section }) {
 
@@ -75,8 +74,8 @@ export default function ProfileVideoFeed({ section }) {
         return null;
     }
 
-    if (feed.length === 0) return (
-        <div className="relative space-y-4 min-h-30">
+    const TitleHead = ()=>{
+        return(
             <div className="flex justify-between">
                 <div>
                     <p className="text-xl font-bold">{title}</p>
@@ -104,6 +103,12 @@ export default function ProfileVideoFeed({ section }) {
                     </button>
                 </div>
             </div>
+        )
+    }
+
+    if (feed.length === 0) return (
+        <div className="relative space-y-4 min-h-30">
+            <TitleHead />
             <p className="py-8 text-center text-gray-500">
                 {emptyMessage}
             </p>
@@ -117,33 +122,7 @@ export default function ProfileVideoFeed({ section }) {
 
     return (
         <div className="relative space-y-4 min-h-75">
-            <div className="flex justify-between">
-                <div>
-                    <p className="text-xl font-bold">{title}</p>
-                    <p className="text-sm text-gray-500">{subtitle}</p>
-                </div>
-                <div className="flex text-sm font-medium h-10 space-x-2">
-                    <button
-                        onClick={() => handleNavigation(pageRoute, searchParams)}
-                        className="w-20 hover:bg-gray-200/50 rounded-full border border-gray-200">
-                        View all
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => slideList(-1)}
-                        disabled={!canScrollPrev}
-                        className="flex justify-center items-center hover:bg-gray-200 rounded-full border-1 border-gray-300 h-10 w-10 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <ChevronLeft size={25} strokeWidth={1.5} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => slideList(1)}
-                        disabled={!canScrollNext}
-                        className="flex justify-center items-center hover:bg-gray-200 rounded-full border-1 border-gray-300 h-10 w-10 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <ChevronRight size={25} strokeWidth={1.5} />
-                    </button>
-                </div>
-            </div>
+            <TitleHead />
             <div
                 ref={listWindow}
                 onScroll={updateScrollButtons}
@@ -164,41 +143,14 @@ export default function ProfileVideoFeed({ section }) {
                                             <p className='font-medium'>{playlist.name}</p>
                                             <p className="text-gray-500">{playlist.visibility} playlist</p>
                                         </div>
-                                        <ThreeDotMenu itemId={playlist._id} items={menuItems(playlist)} />
+                                        <ThreeDotMenu itemId={playlist._id} options={menuItems(playlist)} />
                                     </div>
                                 </div>
-                            )
-                            )
+                            ))
                             :
                             feed.map((video) => (
-                                <div
-                                    key={video._id}
-                                    onClick={() => navigate(`/watch/${video._id}`)}
-                                    className="w-[min(17rem,100cqw)] shrink-0 space-y-2"
-                                >
-                                    <div className="aspect-video w-full cursor-pointer">
-                                        <img src={video.thumbnail} className="w-full h-full rounded-xl object-cover" />
-                                    </div>
-                                    <div className="flex space-x-4">
-                                        <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
-                                            <img src={video.owner.avatar} className="w-10 h-10 rounded-full" />
-                                        </Link>
-                                        <div className="flex-1">
-                                            <p className="max-h-10 leading-tight font-semibold overflow-hidden">{video.title}</p>
-                                            <Link to={`/${video.owner.username}`} onClick={(event) => event.stopPropagation()}>
-                                                <p className="text-gray-500 text-sm hover:text-gray-700">{video.owner.username}</p>
-                                            </Link>
-                                            <p className="flex space-x-2 text-gray-500 text-sm">
-                                                <span>{formatCount(video.views)}</span>
-                                                <span className="text-zinc-700">•</span>
-                                                <span>{formatActionTime(video.createdAt)}</span>
-                                            </p>
-                                        </div>
-                                        <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
-                                    </div>
-                                </div>
-                            )
-                            )
+                                <VideoCard key={video._id} video={video} avatar={false} options={menuItems(video)} />
+                            ))
                     }
                 </div>
             </div>
