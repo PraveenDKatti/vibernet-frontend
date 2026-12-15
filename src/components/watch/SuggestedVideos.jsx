@@ -47,6 +47,8 @@ export default function SuggestedVideos() {
                     video={video}
                     avatar={false}
                     split={true}
+                    thumbnailClassName="w-1/2"
+                    detailsClassName="w-1/2"
                     options={[
                         { title: 'Save to playlist', icon: 'saveToPlaylist' },
                         { title: 'Save to watch later', icon: 'watchLater' },

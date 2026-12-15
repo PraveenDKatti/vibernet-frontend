@@ -4,7 +4,16 @@ import { formatDuration } from "../../utils/formatDuration"
 import { formatCount } from "../../utils/formatCount";
 import ThreeDotMenu from "../ui/ThreeDotMenu";
 
-export default function VideoCard({ video, split=false, avatar = true, titleOnly = false, menuItems }) {
+export default function VideoCard({
+    video,
+    split = false,
+    avatar = true,
+    titleOnly = false,
+    menuItems,
+    className = "",
+    thumbnailClassName = "",
+    detailsClassName = "",
+}) {
     const navigate = useNavigate()
     const duration = formatDuration(video?.duration)
     const viewsCount = formatCount(video?.views)
@@ -12,11 +21,11 @@ export default function VideoCard({ video, split=false, avatar = true, titleOnly
 
     return (
         <div
-            className={`flex ${!split ? 'flex-col': ''} gap-3 cursor-pointer group`}
+            className={`flex ${!split ? 'flex-col': ''} gap-3 cursor-pointer group ${className}`}
             onClick={() => navigate(`/watch/${video._id}`)}
         >
             {/* Thumbnail */}
-            <div className="relative aspect-video rounded-xl overflow-hidden bg-zinc-800">
+            <div className={`relative aspect-video rounded-xl overflow-hidden bg-zinc-800 ${thumbnailClassName}`}>
                 <img
                     src={video?.thumbnail}
                     alt={video?.title}
@@ -28,7 +37,7 @@ export default function VideoCard({ video, split=false, avatar = true, titleOnly
             </div>
 
             {/* Details */}
-            <div className="flex gap-3 px-1">
+            <div className={`flex gap-3 px-1 ${detailsClassName}`}>
                 {avatar &&
                     <img
                         src={video?.owner?.avatar}

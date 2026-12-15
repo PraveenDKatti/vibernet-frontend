@@ -14,6 +14,8 @@ export default function ProfileVideoFeed({ section }) {
     const { error, loading, feed, title, subtitle, menuItems, pageRoute, searchParams,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = section
+    const hasFixedCardWidth = ['History', 'Watch Later', 'Liked Videos'].includes(title)
+    const thumbnailClassName = hasFixedCardWidth ? 'w-[min(17rem,100cqw)] shrink-0' : ''
 
     const updateScrollButtons = () => {
         const viewport = listWindow.current
@@ -128,7 +130,7 @@ export default function ProfileVideoFeed({ section }) {
                 onScroll={updateScrollButtons}
                 className="w-full @container overflow-x-hidden"
             >
-                <div ref={feedTrack} className="flex w-max flex-row gap-x-4">
+                <div ref={feedTrack} className="flex gap-x-4">
                     {
                         title === "PlayLists" ?
                             feed.map((playlist) => (
@@ -149,7 +151,13 @@ export default function ProfileVideoFeed({ section }) {
                             ))
                             :
                             feed.map((video) => (
-                                <VideoCard key={video._id} video={video} avatar={false} options={menuItems(video)} />
+                                <VideoCard
+                                    key={video._id}
+                                    video={video}
+                                    avatar={false}
+                                    thumbnailClassName={thumbnailClassName}
+                                    options={menuItems(video)}
+                                />
                             ))
                     }
                 </div>
