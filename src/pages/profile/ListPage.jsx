@@ -5,6 +5,7 @@ import SkeletonLoader from '../../components/common/SkeletonLoader';
 import useAuthStore from '../../store/authStore'
 import { formatActionTime } from '../../utils/formatActionTime'
 import { formatCount } from '../../utils/formatCount'
+import VideoCard from '../../components/common/VideoCard';
 
 export default function ListPage({ section }) {
 
@@ -71,7 +72,7 @@ export default function ListPage({ section }) {
                             <ArrowDownToLine size={20} />
                         </button>
                         <div className="rounded-full bg-white/15 p-2.5 text-white transition-colors hover:bg-white/25">
-                            <ThreeDotMenu pageMenuItems={pageMenuItems} />
+                            <ThreeDotMenu options={pageMenuItems} />
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2 font-medium">
@@ -88,36 +89,13 @@ export default function ListPage({ section }) {
                 <div className="flex flex-col gap-3">
                     {
                         videos.map((video) => (
-                            <div
+                            <VideoCard
                                 key={video._id}
-                                onClick={() => navigate(`/watch/${video._id}`)}
-                                className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition-colors hover:bg-gray-100 sm:gap-4"
-                            >
-                                <img
-                                    src={video.thumbnail}
-                                    alt={`${video.title} thumbnail`}
-                                    className="aspect-video w-36 shrink-0 rounded-lg object-cover sm:w-48 lg:w-56"
-                                />
-                                <div className="min-w-0 flex-1 space-y-1">
-                                    <p className="line-clamp-2 font-semibold leading-snug">{video.title}</p>
-                                    <div className="text-sm text-gray-500">
-                                        <Link
-                                            to={`/${video.owner.username}`}
-                                            onClick={(event) => event.stopPropagation()}
-                                            className="hover:text-gray-700"
-                                        >
-                                            {video.owner.username}
-                                        </Link>
-                                        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                                            <span>{formatActionTime(video.createdAt)}</span>
-                                            <span>{formatCount(video.owner.subscribersCount)} subscribers</span>
-                                        </p>
-                                    </div>
-                                </div>
-                                <div onClick={(event) => event.stopPropagation()}>
-                                    <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
-                                </div>
-                            </div>
+                                video={video}
+                                avatar={false}
+                                split={true}
+                                options={menuItems(video)}
+                            />
                         ))
                     }
                 </div>

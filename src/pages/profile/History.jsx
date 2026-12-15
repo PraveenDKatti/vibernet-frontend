@@ -5,6 +5,7 @@ import SkeletonLoader from '../../components/common/SkeletonLoader'
 import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
 import useWatchHistory from '../../hooks/profile/useWatchHistory'
 import { formatCount } from '../../utils/formatCount'
+import VideoCard from '../../components/common/VideoCard'
 
 export default function History() {
     const watchHistory = useWatchHistory()
@@ -62,33 +63,13 @@ export default function History() {
             <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_27em]">
                 <div className="min-w-0 space-y-6">
                     {filteredVideos.length > 0 ? filteredVideos.map((video) => (
-                        <div
+                        <VideoCard
                             key={video._id}
-                            onClick={() => navigate(`/watch/${video._id}`)}
-                            className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition-colors hover:bg-gray-100 sm:gap-4"
-                        >
-                            <img
-                                src={video.thumbnail}
-                                alt={`${video.title} thumbnail`}
-                                className="aspect-video shrink-0 rounded-lg object-cover sm:w-60"
-                            />
-                            <div className="min-w-0 flex-1">
-                                <p className="line-clamp-2 font-semibold leading-snug">{video.title}</p>
-                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
-                                    <Link
-                                        to={`/${video.owner.username}`}
-                                        onClick={(event) => event.stopPropagation()}
-                                        className="hover:text-gray-700"
-                                    >
-                                        {video.owner.username}
-                                    </Link>
-                                    <span>{formatCount(video.owner.subscribersCount)} subscribers</span>
-                                </div>
-                            </div>
-                            <div onClick={(event) => event.stopPropagation()}>
-                                <ThreeDotMenu itemId={video._id} items={menuItems(video)} />
-                            </div>
-                        </div>
+                            video={video}
+                            avatar={false}
+                            split={true}
+                            options={menuItems(video)}
+                        />
                     )) : (
                         <p className="py-8 text-center text-gray-500">
                             No videos match "{query}".

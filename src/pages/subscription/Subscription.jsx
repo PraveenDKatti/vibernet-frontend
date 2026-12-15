@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { formatActionTime } from '../../utils/formatActionTime'
 import useAuthStore from '../../store/authStore'
 import { getSubscribedFeed } from '../../api/subscription.api'
-import { formatDuration } from '../../utils/formatDuration'
-import { formatCount } from '../../utils/formatCount'
 import LoadingScreen from '../../components/common/LoadingScreen'
-import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
+import VideoCard from '../../components/common/VideoCard'
 
 export default function Subscription() {
     const [subscriptions, setSubscriptions] = useState([])
@@ -55,67 +52,18 @@ export default function Subscription() {
 
             {subscriptions.length > 0 && (
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6'>
-                    {subscriptions.map((video) => {
-                        const duration = formatDuration(video.duration)
-                        const viewsCount = formatCount(video.views)
-
-                        return (
-                            <div
-                                key={video._id}
-                                className="hover:bg-blue-50 rounded-2xl space-y-2 cursor-pointer p-2"
-                                onClick={() => navigate(`/watch/${video._id}`)}
-                            >
-                                <div className="relative h-52">
-                                    <img
-                                        src={video.thumbnail}
-                                        alt={video.title}
-                                        className='h-full w-full rounded-xl object-cover'
-                                    />
-
-                                    <div className='absolute bg-black/60 text-white font-medium right-2 bottom-2 px-1 py-0.5 text-xs rounded-md'>
-                                        {duration}
-                                    </div>
-                                </div>
-
-                                <div className="flex justify-between items-start">
-                                    <div className="flex flex-1 space-x-3">
-                                        <img
-                                            src={video.ownerDetails?.avatar}
-                                            alt={video.ownerDetails?.username}
-                                            className='rounded-full w-10 h-10'
-                                        />
-
-                                        <div>
-                                            <p className="font-medium line-clamp-2">
-                                                {video.title}
-                                            </p>
-
-                                            <p className="text-sm text-gray-500">
-                                                {video.ownerDetails?.username}
-                                            </p>
-
-                                            <div className='flex space-x-2 text-gray-500 text-sm'>
-                                                <span>{viewsCount}</span>
-                                                <span>•</span>
-                                                <span>
-                                                    {formatActionTime(video.createdAt)}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <ThreeDotMenu
-                                        itemId={video._id}
-                                        items={[
-                                            { title: 'Save to playlist', icon: 'saveToPlaylist' },
-                                            { title: 'Save to watch later', icon: 'watchLater' },
-                                            { title: 'Share', icon: 'share' },
-                                            { title: 'Download', icon: 'download' }
-                                        ]} />
-                                </div>
-                            </div>
-                        )
-                    })}
+                    {subscriptions.map((video) => (
+                        <VideoCard
+                            key={video._id}
+                            video={video}
+                            options={[
+                                { title: 'Save to playlist', icon: 'saveToPlaylist' },
+                                { title: 'Save to watch later', icon: 'watchLater' },
+                                { title: 'Share', icon: 'share' },
+                                { title: 'Download', icon: 'download' }
+                            ]} />
+                    ))
+                    }
                     {loading && <LoadingScreen />}
                 </div>
             )}

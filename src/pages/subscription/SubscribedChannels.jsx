@@ -114,7 +114,6 @@ export default function SubscribedChannels() {
                                         <p>@{c.channelDetails.username}</p>
                                         <span>•</span>
                                         <p>{subscribersCount} subscribers</p>
-                                        <p>{console.log(c)}</p>
                                     </div>
                                     <p className='text-sm text-gray-500 line-clamp-1'>{c.channelDetails.description}</p>
                                 </div>

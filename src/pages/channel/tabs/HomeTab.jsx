@@ -65,9 +65,18 @@ export default function HomeTab() {
             <div className="space-y-4">
                 <p className="font-medium text-xl">Latest Uploads</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    {latestVideos.map((video) => {
-                        return <VideoCard video={video} avatar={false} />
-                    })}
+                    {latestVideos.map((video) => (
+                        <VideoCard
+                            key={video._id}
+                            video={video}
+                            avatar={false}
+                            optiond={[
+                                { title: 'Save to playlist', icon: 'saveToPlaylist', },
+                                { title: 'Save to watch later', icon: 'watchLater', },
+                                { title: 'Share', icon: 'share', },
+                                { title: 'Download', icon: 'download' }
+                            ]} />
+                    ))}
                 </div>
             </div>
         </div>

@@ -74,7 +74,7 @@ function AllPlaylists() {
                                     <p className='font-medium'>{playlist.name}</p>
                                     <p className="text-gray-500">{playlist.visibility} playlist</p>
                                 </div>
-                                <ThreeDotMenu itemId={playlist._id} items={menuItems(playlist)} />
+                                <ThreeDotMenu itemId={playlist._id} options={menuItems(playlist)} />
                             </div>
                         </div>
                     )

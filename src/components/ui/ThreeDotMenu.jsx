@@ -8,7 +8,7 @@ import SaveToPlaylist from '../action/SaveToPlaylist'
 import Report from '../action/Report'
 import useAuthStore from '../../store/authStore'
 
-const itemIcons = {
+const optionIcons = {
     watchLater: Clock5,
     download: ArrowDownToLine,
     saveToPlaylist: ListVideo,
@@ -24,7 +24,7 @@ const actionComponents = {
     'Report': Report,
 }
 
-function ThreeDotMenu({ items = [], itemId, onToggleMenu }) {
+function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
     const [isOpen, setIsOpen] = useState(false)
     const [activeAction, setActiveAction] = useState(null)
     const menuRef = useRef(null)
@@ -94,8 +94,8 @@ function ThreeDotMenu({ items = [], itemId, onToggleMenu }) {
                     role='menu'
                     className='absolute left-0 top-full z-50 mt-2 min-w-max rounded-lg bg-white py-2 shadow-[0px_2px_6px_1px_rgb(0_0_0/0.14)]'
                 >
-                    {items.map((item, index) => {
-                        const Icon = itemIcons[item.icon]
+                    {options.map((item, index) => {
+                        const Icon = optionIcons[item.icon]
                         return (
                             <button
                                 key={`${item.icon}-${index}`}

@@ -131,7 +131,7 @@ export default function VideoInfo() {
                         </div>
                         <ThreeDotMenu
                             itemId={videoId}
-                            items={[
+                            options={[
                                 { title: 'Report', icon: 'report' },
                                 { title: 'Download', icon: 'download' }
                             ]} />
@@ -193,7 +193,7 @@ export default function VideoInfo() {
                         </div>
                         <ThreeDotMenu
                             itemId={videoId}
-                            items={[
+                            options={[
                                 { title: 'Report', icon: 'report' },
                                 { title: 'Download', icon: 'download' }
                             ]} />
