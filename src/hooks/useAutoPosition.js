@@ -1,36 +1,39 @@
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react'
 
-export default function useAutoPosition(menuRef, isOpen) {
-  useEffect(() => {
+export default function useAutoPosition(menuRef, anchorRef, isOpen) {
+  useLayoutEffect(() => {
     if (!isOpen) return;
 
     const menu = menuRef?.current
-    if (!menu) return;
+    const anchor = anchorRef?.current
+    if (!menu || !anchor) return;
 
-    menu.style.removeProperty('left');
-    menu.style.removeProperty('right');
-    menu.style.removeProperty('top');
-    menu.style.removeProperty('bottom');
+    const updatePosition = () => {
+      const anchorRect = anchor.getBoundingClientRect()
+      const menuRect = menu.getBoundingClientRect()
+      const gap = 8
+      const viewportWidth = document.documentElement.clientWidth
+      const viewportHeight = document.documentElement.clientHeight
+      const maxLeft = Math.max(gap, viewportWidth - menuRect.width - gap)
+      const maxTop = Math.max(gap, viewportHeight - menuRect.height - gap)
+      const preferredTop = anchorRect.bottom + gap
+      const top = preferredTop + menuRect.height <= viewportHeight - gap
+        ? preferredTop
+        : anchorRect.top - menuRect.height - gap
+      const left = anchorRect.right - menuRect.width
 
-    const rect = menu.getBoundingClientRect()
-    const viewportWidth = document.documentElement.clientWidth
-    const viewportHeight = document.documentElement.clientHeight
-
-    if (rect.right > viewportWidth) {
-      menu.style.setProperty('left', 'auto');
-      menu.style.setProperty('right', '100%');
-    } else if (rect.left < 0) {
-      menu.style.setProperty('right', 'auto');
-      menu.style.setProperty('left', '100%');
+      menu.style.left = `${Math.min(Math.max(gap, left), maxLeft)}px`
+      menu.style.top = `${Math.min(Math.max(gap, top), maxTop)}px`
     }
 
-    if (rect.bottom > viewportHeight) {
-      menu.style.setProperty('top', 'auto');
-      menu.style.setProperty('bottom', '100%');
-    } else if (rect.top < 0) {
-      menu.style.setProperty('bottom', 'auto');
-      menu.style.setProperty('top', '100%');
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
+
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
     }
-  }, [menuRef, isOpen]);
+  }, [menuRef, anchorRef, isOpen])
 }

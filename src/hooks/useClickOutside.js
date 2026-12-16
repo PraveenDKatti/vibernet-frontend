@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 
-export default function useClickOutside(ref, handler) {
+export default function useClickOutside(ref, handler, additionalRef) {
     useEffect(() => {
         const listener = (event) => {
-            // Do nothing if clicking ref's element or descendent elements
-            if (!ref.current || ref.current.contains(event.target)) {
+            if (
+                !ref.current ||
+                ref.current.contains(event.target) ||
+                additionalRef?.current?.contains(event.target)
+            ) {
                 return;
             }
             handler(event);
@@ -17,5 +20,5 @@ export default function useClickOutside(ref, handler) {
             document.removeEventListener("mousedown", listener);
             document.removeEventListener("touchstart", listener);
         };
-    }, [ref, handler]);
+    }, [ref, handler, additionalRef]);
 }

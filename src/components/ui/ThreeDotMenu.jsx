@@ -7,6 +7,7 @@ import ShareVideo from '../action/ShareVideo'
 import SaveToPlaylist from '../action/SaveToPlaylist'
 import Report from '../action/Report'
 import useAuthStore from '../../store/authStore'
+import { createPortal } from 'react-dom'
 
 const optionIcons = {
     watchLater: Clock5,
@@ -29,14 +30,15 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
     const [activeAction, setActiveAction] = useState(null)
     const menuRef = useRef(null)
     const dropdownRef = useRef(null)
+    const buttonRef = useRef(null)
     const { isAuthenticated } = useAuthStore()
 
     const closeMenu = () => {
         setIsOpen(false)
     }
 
-    useClickOutside(menuRef, closeMenu)
-    useAutoPosition(dropdownRef, isOpen)
+    useClickOutside(menuRef, closeMenu, dropdownRef)
+    useAutoPosition(dropdownRef, buttonRef, isOpen)
 
     const handleClick = () => {
         const status = !isOpen
@@ -80,6 +82,7 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
             onClick={(event) => event.stopPropagation()}
         >
             <button
+                ref={buttonRef}
                 type='button'
                 aria-label='Open menu'
                 aria-expanded={isOpen}
@@ -88,11 +91,11 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
             >
                 <EllipsisVertical size={20} />
             </button>
-            {isOpen &&
+            {isOpen && createPortal(
                 <div
                     ref={dropdownRef}
                     role='menu'
-                    className='absolute left-0 top-full z-50 mt-2 min-w-max rounded-lg bg-white py-2 shadow-[0px_2px_6px_1px_rgb(0_0_0/0.14)]'
+                    className='fixed z-50 min-w-max rounded-lg bg-white py-2 shadow-[0px_2px_6px_1px_rgb(0_0_0/0.14)]'
                 >
                     {options.map((item, index) => {
                         const Icon = optionIcons[item.icon]
@@ -109,8 +112,9 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
                             </button>
                         )
                     })}
-                </div>
-            }
+                </div>,
+                document.body
+            )}
             {ActiveAction && (
                 <ActiveAction
                     itemId={activeAction.itemId}

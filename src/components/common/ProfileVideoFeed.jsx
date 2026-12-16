@@ -14,8 +14,7 @@ export default function ProfileVideoFeed({ section }) {
     const { error, loading, feed, title, subtitle, menuItems, pageRoute, searchParams,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = section
-    const hasFixedCardWidth = ['History', 'Watch Later', 'Liked Videos'].includes(title)
-    const thumbnailClassName = hasFixedCardWidth ? 'w-[min(17rem,100cqw)] shrink-0' : ''
+    const cardWidthClassName = 'w-[calc((100cqw-3rem)/4)] shrink-0'
 
     const updateScrollButtons = () => {
         const viewport = listWindow.current
@@ -128,13 +127,13 @@ export default function ProfileVideoFeed({ section }) {
             <div
                 ref={listWindow}
                 onScroll={updateScrollButtons}
-                className="w-full @container overflow-x-hidden"
+                className="w-full @container overflow-hidden py-4"
             >
                 <div ref={feedTrack} className="flex gap-x-4">
                     {
                         title === "PlayLists" ?
                             feed.map((playlist) => (
-                                <div key={playlist._id} className="w-[min(17rem,100cqw)] shrink-0 space-y-2">
+                                <div key={playlist._id} className={`${cardWidthClassName} space-y-2`}>
                                     <div className="relative mb-6 flex aspect-video w-full justify-center cursor-pointer">
                                         <div className="w-[85%] h-[90%] absolute top-0 bg-black/30 rounded-xl" ></div>
                                         <div className="w-[90%] h-[90%] absolute top-1.5 bg-gray-800/50 rounded-xl" ></div>
@@ -151,13 +150,14 @@ export default function ProfileVideoFeed({ section }) {
                             ))
                             :
                             feed.map((video) => (
-                                <VideoCard
-                                    key={video._id}
-                                    video={video}
-                                    avatar={false}
-                                    thumbnailClassName={thumbnailClassName}
-                                    options={menuItems(video)}
-                                />
+                                <div key={video._id} className={cardWidthClassName}>
+                                    <VideoCard
+                                        video={video}
+                                        avatar={false}
+                                        thumbnailClassName="w-full"
+                                        options={menuItems(video)}
+                                    />
+                                </div>
                             ))
                     }
                 </div>
