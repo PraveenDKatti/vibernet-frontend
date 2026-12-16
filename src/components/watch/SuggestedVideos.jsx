@@ -40,7 +40,7 @@ export default function SuggestedVideos() {
     }
 
     return (
-        <div className='hidden lg:block col-span-3 space-y-4'>
+        <div className='hidden lg:flex lg:flex-col lg:gap-4 col-span-3'>
             {suggestedVideos.map((video) => (
                 <VideoCard
                     key={video._id}

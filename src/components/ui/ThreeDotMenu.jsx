@@ -118,6 +118,7 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
             {ActiveAction && (
                 <ActiveAction
                     itemId={activeAction.itemId}
+                    anchorRef={activeAction.type === 'Save to playlist' ? buttonRef : undefined}
                     onClose={() => {
                         setActiveAction(null)
                         onToggleMenu?.(false)

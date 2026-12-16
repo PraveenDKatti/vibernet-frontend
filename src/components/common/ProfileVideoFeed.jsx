@@ -122,7 +122,7 @@ export default function ProfileVideoFeed({ section }) {
     }
 
     return (
-        <div className="relative space-y-4 min-h-75">
+        <div className="relative min-h-75">
             <TitleHead />
             <div
                 ref={listWindow}

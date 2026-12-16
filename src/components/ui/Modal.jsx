@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export default function Modal({ children, onClick }) {
   useEffect(() => {
@@ -11,14 +12,15 @@ export default function Modal({ children, onClick }) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClick]);
 
-  return (
+  return createPortal(
     <div
       onClick={onClick}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs transition-opacity duration-300"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs transition-opacity duration-300"
     >
       <div onClick={(e) => e.stopPropagation()} className="relative z-50">
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

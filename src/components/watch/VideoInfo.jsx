@@ -117,7 +117,7 @@ export default function VideoInfo() {
                                 <Bookmark size={20} />
                             </button>
                             {toggleMenu && <SaveToPlaylist videoId={videoId} onClose={() => setToggleMenu(false)} />}
-                            {isPromptOpen === 'playlist' && <SubscribePrompt action="playlist" onClose={() => setIsPromptOpen(null)} />}
+                            {isPromptOpen === 'playlist' && !isAuthenticated && <SubscribePrompt action="playlist" onClose={() => setIsPromptOpen(null)} />}
                         </div>
                         <div>
                             <button
@@ -167,13 +167,13 @@ export default function VideoInfo() {
                                 <ThumbsUp size={20} fill={video.isLiked ? "black" : "white"} />
                                 <p className="text-gray-500">{video.likesCount || 0}</p>
                             </div>
-                            {isPromptOpen === 'like' && <SubscribePrompt action="like" onClose={() => setIsPromptOpen(null)} />}
+                            {isPromptOpen === 'like' && !isAuthenticated && <SubscribePrompt action="like" onClose={() => setIsPromptOpen(null)} />}
                         </button>
                         <button
                             onClick={() => handleReaction(videoId, "dislike")}
                             className='relative bg-gray-10 cursor-pointer rounded-r-full px-3 py-2'>
                             <ThumbsDown size={20} fill={video.isDisliked ? "black" : "white"} />
-                            {isPromptOpen === 'dislike' && <SubscribePrompt action="dislike" onClose={() => setIsPromptOpen(null)} />}
+                            {isPromptOpen === 'dislike' && !isAuthenticated && <SubscribePrompt action="dislike" onClose={() => setIsPromptOpen(null)} />}
                         </button>
                         <div className='relative' >
                             <button onClick={() => setToggleMenu(!toggleMenu)} className='cursor-pointer bg-gray-100 rounded-full px-3 p-2'>

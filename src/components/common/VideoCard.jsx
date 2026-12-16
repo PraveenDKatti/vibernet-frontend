@@ -20,7 +20,7 @@ export default function VideoCard({
 
     return (
         <div className='relative group h-[max-content]' >
-            <div className='absolute inset-0 group-hover:scale-106 group-hover:bg-blue-50 transition transform duration-300 rounded-xl -z-10'></div>
+            <div className='absolute inset-0 group-hover:scale-108 group-hover:bg-blue-50 transition transform duration-300 rounded-xl -z-10'></div>
             <div
                 className={`flex ${!split ? 'flex-col' : ''} gap-3 cursor-pointer group`}
                 onClick={() => navigate(`/watch/${video._id}`)}
