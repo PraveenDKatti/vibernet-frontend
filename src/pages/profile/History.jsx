@@ -1,25 +1,22 @@
 import { Pause, Search, Trash } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
-import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
 import useWatchHistory from '../../hooks/profile/useWatchHistory'
-import { formatCount } from '../../utils/formatCount'
 import VideoCard from '../../components/common/VideoCard'
 
 export default function History() {
     const watchHistory = useWatchHistory()
     const [query, setQuery] = useState('')
-    const navigate = useNavigate()
+
     const {
         error,
         loading,
         feed = [],
-        menuItems,
-        pageTitle,
+        videoOptions,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.',
     } = watchHistory
+
     const videos = Array.isArray(feed)
         ? feed.map((item) => item?.video).filter(Boolean)
         : []
@@ -59,7 +56,7 @@ export default function History() {
 
     return (
         <div className="space-y-6 py-6">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{pageTitle}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Watch History</h1>
             <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_27em]">
                 <div className="min-w-0 space-y-6">
                     {filteredVideos.length > 0 ? filteredVideos.map((video) => (
@@ -68,7 +65,7 @@ export default function History() {
                             video={video}
                             avatar={false}
                             split={true}
-                            options={menuItems(video)}
+                            options={videoOptions(video)}
                         />
                     )) : (
                         <p className="py-8 text-center text-gray-500">

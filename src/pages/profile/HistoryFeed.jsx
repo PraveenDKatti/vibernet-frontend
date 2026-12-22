@@ -1,20 +1,19 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { createSearchParams, useNavigate } from 'react-router-dom'
-import ThreeDotMenu from '../ui/ThreeDotMenu'
 import { useEffect, useRef, useState } from 'react'
-import VideoCard from './VideoCard'
+import VideoCard from '../../components/common/VideoCard'
 
-export default function ProfileVideoFeed({ section }) {
+export default function HistoryFeed({ watchHistory }) {
 
     const listWindow = useRef(null)
     const feedTrack = useRef(null)
     const [canScrollPrev, setCanScrollPrev] = useState(false)
     const [canScrollNext, setCanScrollNext] = useState(false)
-    const navigate = useNavigate()
-    const { error, loading, feed, title, subtitle, menuItems, pageRoute, searchParams,
+
+    const { error, loading, feed, videoOptions,
         emptyMessage = 'Nothing here yet.',
-        fallbackErrorMessage = 'Unable to load content.', } = section
-    const cardWidthClassName = 'w-[calc((100cqw-3rem)/4)] shrink-0'
+        fallbackErrorMessage = 'Unable to load content.', } = watchHistory
+        
+    const historyFeed = watchHistory.feed.map(item => item.video)
 
     const updateScrollButtons = () => {
         const viewport = listWindow.current
@@ -75,16 +74,15 @@ export default function ProfileVideoFeed({ section }) {
         return null;
     }
 
-    const TitleHead = ()=>{
-        return(
+    const TitleHead = () => {
+        return (
             <div className="flex justify-between">
                 <div>
-                    <p className="text-xl font-bold">{title}</p>
-                    <p className="text-sm text-gray-500">{subtitle}</p>
+                    <p className="text-xl font-bold">History</p>
                 </div>
                 <div className="flex text-sm font-medium h-10 space-x-2">
                     <button
-                        onClick={() => handleNavigation(pageRoute, searchParams)}
+                        onClick={() => handleNavigation('history', '')}
                         className="w-20 hover:bg-gray-200/50 rounded-full border border-gray-200">
                         View all
                     </button>
@@ -116,11 +114,6 @@ export default function ProfileVideoFeed({ section }) {
         </div>
     )
 
-    const handleNavigation = (pageRoute, searchParams = "") => {
-        const searchString = `?${createSearchParams(searchParams)}`
-        navigate({ pathname: pageRoute, search: searchString })
-    }
-
     return (
         <div className="relative min-h-75">
             <TitleHead />
@@ -131,34 +124,16 @@ export default function ProfileVideoFeed({ section }) {
             >
                 <div ref={feedTrack} className="flex gap-x-4">
                     {
-                        title === "PlayLists" ?
-                            feed.map((playlist) => (
-                                <div key={playlist._id} className={`${cardWidthClassName} space-y-2`}>
-                                    <div className="relative mb-6 flex aspect-video w-full justify-center cursor-pointer">
-                                        <div className="w-[85%] h-[90%] absolute top-0 bg-black/30 rounded-xl" ></div>
-                                        <div className="w-[90%] h-[90%] absolute top-1.5 bg-gray-800/50 rounded-xl" ></div>
-                                        <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-3 h-full rounded-xl object-cover" />
-                                    </div>
-                                    <div className="flex space-x-4">
-                                        <div className="flex-1">
-                                            <p className='font-medium'>{playlist.name}</p>
-                                            <p className="text-gray-500">{playlist.visibility} playlist</p>
-                                        </div>
-                                        <ThreeDotMenu itemId={playlist._id} options={menuItems(playlist)} />
-                                    </div>
-                                </div>
-                            ))
-                            :
-                            feed.map((video) => (
-                                <div key={video._id} className={cardWidthClassName}>
-                                    <VideoCard
-                                        video={video}
-                                        avatar={false}
-                                        thumbnailClassName="w-full"
-                                        options={menuItems(video)}
-                                    />
-                                </div>
-                            ))
+                        historyFeed.map((video) => (
+                            <div key={video._id} className='w-[calc((100cqw-3rem)/4)] shrink-0'>
+                                <VideoCard
+                                    video={video}
+                                    avatar={false}
+                                    thumbnailClassName="w-full"
+                                    options={videoOptions(video)}
+                                />
+                            </div>
+                        ))
                     }
                 </div>
             </div>

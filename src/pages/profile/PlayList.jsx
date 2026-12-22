@@ -1,86 +1,193 @@
+
+import { ArrowDownToLine } from 'lucide-react'
 import ThreeDotMenu from '../../components/ui/ThreeDotMenu'
+import VideoCard from '../../components/common/VideoCard'
 import SkeletonLoader from '../../components/common/SkeletonLoader'
+import useAuthStore from '../../store/authStore'
 import usePlaylists from '../../hooks/profile/usePlaylists'
-import ListPage from '../../pages/profile/ListPage'
-import { useSearchParams } from 'react-router-dom'
-import useWatchLater from '../../hooks/profile/useWatchLater'
-import useLikedVideos from '../../hooks/profile/useLikedVideos'
+import { useSearchParams, Link } from 'react-router-dom'
 
 export default function PlayList() {
 
     const [searchParams] = useSearchParams()
-    const list = searchParams.get("list")
+    const list = searchParams.get('list')
 
-    if (list === "watch-list") { return <WatchList /> }
-    if (list === "liked-list") { return <LikedList /> }
+    const { playlists, content: collectionContent } = usePlaylists()
 
-    return <AllPlaylists />
-}
+    const { user } = useAuthStore()
 
-function WatchList() {
-    let data = useWatchLater()
-    data.feed = data.feed.filter(Boolean)
-    return <ListPage section={data} />
-}
+    const playlist = playlists.find(item => item.slug === list)
 
-function LikedList() {
-    let data = useLikedVideos()
-    return <ListPage section={data} />
-}
-
-function AllPlaylists() {
-
-    const playlists = usePlaylists()
-
-    let { error, loading, feed, menuItems, pageTitle,
-        emptyMessage = 'Nothing here yet.',
-        fallbackErrorMessage = 'Unable to load content.', } = playlists
-
-    feed = feed.filter(Boolean)
-    if (error) {
-        return <div>Something went wrong</div>
-    }
-
-    if (loading && playlists.length > 0) {
+    // Custom playlist collection is still loading.
+    // We don't know yet whether the requested playlist exists.
+    if (!playlist && collectionContent.loading) {
         return (
-            <div className="grid grid-cols-4 gap-4 h-50">
-                {Array.from({ length: 4 }).map((_, index) => <SkeletonLoader key={index} />)}
+            <div className="flex flex-col gap-6 py-6 lg:flex-row">
+                <div className="h-96 shrink-0 lg:w-80 xl:w-96">
+                    <SkeletonLoader direct="column" />
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-4">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div key={index} className="h-32">
+                            <SkeletonLoader direct="row" />
+                        </div>
+                    ))}
+                </div>
             </div>
         )
     }
 
-    if (!playlists) return null;
+    // Custom playlist collection failed.
+    if (!playlist && collectionContent.error) {
+        return (
+            <div role="alert" className="py-8 text-center font-medium text-red-600">
+                {collectionContent.error.message ||
+                    collectionContent.fallbackErrorMessage}
+            </div>
+        )
+    }
 
-    if (playlists.length === 0) return (
-        <p className='text-center'>{emptyMessage} || {fallbackErrorMessage}</p>
-    )
+    // Requested playlist doesn't exist.
+    if (!playlist) return null
+
+    const {
+        name,
+        videos: feed,
+        content,
+        actions,
+        emptyMessage,
+        fallbackErrorMessage
+    } = playlist
+
+    // Individual playlist loading.
+    if (content?.loading) {
+        return (
+            <div className="flex flex-col gap-6 py-6 lg:flex-row">
+                <div className="h-96 shrink-0 lg:w-80 xl:w-96">
+                    <SkeletonLoader direct="column" />
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-4">
+                    {Array.from({ length: 4 }).map((_, index) => (
+                        <div key={index} className="h-32">
+                            <SkeletonLoader direct="row" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )
+    }
+
+    // Individual playlist error.
+    if (content?.error) {
+        return (
+            <div role="alert" className="py-8 text-center font-medium text-red-600">
+                {content.error.message || fallbackErrorMessage}
+            </div>
+        )
+    }
+
+    const videos = Array.isArray(feed)
+        ? feed.map(item => item?.video || item).filter(Boolean)
+        : []
+
+    if (videos.length === 0) {
+        return (
+            <p className="py-12 text-center text-gray-500">
+                {emptyMessage}
+            </p>
+        )
+    }
 
     return (
-        <div className="space-y-4 py-6">
-            <div className="space-y-4">
-                <h3 className='text-3xl font-medium tracking-tight'>{pageTitle}</h3>
-            </div>
-            <div className="grid grid-cols-4 gap-4">
-                {
-                    feed.map((playlist) => (
-                        <div key={playlist._id} className="w-[min(17rem,100cqw)] shrink-0 space-y-2">
-                            <div className="relative mb-6 flex aspect-video w-full justify-center cursor-pointer">
-                                <div className="w-[85%] h-[90%] absolute top-0 bg-black/30 rounded-xl" ></div>
-                                <div className="w-[90%] h-[90%] absolute top-1.5 bg-gray-800/50 rounded-xl" ></div>
-                                <img src={playlist.videos[0].thumbnail} alt="" className="w-full absolute top-3 h-full rounded-xl object-cover" />
-                            </div>
-                            <div className="flex space-x-4">
-                                <div className="flex-1">
-                                    <p className='font-medium'>{playlist.name}</p>
-                                    <p className="text-gray-500">{playlist.visibility} playlist</p>
-                                </div>
-                                <ThreeDotMenu itemId={playlist._id} options={menuItems(playlist)} />
-                            </div>
+        <div className="flex flex-col gap-6 py-6 lg:flex-row lg:items-start lg:gap-8">
+
+            <aside className="h-fit w-full shrink-0 space-y-5 rounded-2xl bg-gray-900 p-5 sm:p-6 lg:w-80 xl:w-96">
+
+                <img
+                    src={videos[0].thumbnail}
+                    alt={`${name} thumbnail`}
+                    className="aspect-video w-full rounded-xl object-cover"
+                />
+
+                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                    {name}
+                </h1>
+
+                <div className="space-y-4">
+
+                    <div>
+                        {user && (
+                            <Link
+                                to={`/${user.username}`}
+                                onClick={e => e.stopPropagation()}
+                            >
+                                <p className="text-white">
+                                    {user.fullName}
+                                </p>
+                            </Link>
+                        )}
+
+                        <p className="text-sm text-gray-300">
+                            {videos.length} videos
+                        </p>
+                    </div>
+
+                    <div className="flex gap-3">
+
+                        <button
+                            type="button"
+                            aria-label="Download list"
+                            className="rounded-full bg-white/15 p-2.5 text-white transition-colors hover:bg-white/25"
+                        >
+                            <ArrowDownToLine size={20} />
+                        </button>
+
+                        <div className="rounded-full bg-white/15 p-2.5 text-white transition-colors hover:bg-white/25">
+                            <ThreeDotMenu
+                                options={actions.pageMenuItems?.(playlist) ?? []}
+                            />
                         </div>
-                    )
-                    )
-                }
+
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 font-medium">
+
+                        <button
+                            type="button"
+                            className="h-10 w-full rounded-full bg-white text-black transition-colors hover:bg-gray-200"
+                        >
+                            Play all
+                        </button>
+
+                        <button
+                            type="button"
+                            className="h-10 w-full rounded-full bg-white/15 text-gray-100 transition-colors hover:bg-white/25"
+                        >
+                            Shuffle
+                        </button>
+
+                    </div>
+                </div>
+            </aside>
+
+            <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-3">
+
+                    {videos.map(video => (
+                        <VideoCard
+                            key={video._id}
+                            video={video}
+                            avatar={false}
+                            split={true}
+                            options={actions.videoOptions?.(playlist, video) ?? []}
+                        />
+                    ))}
+
+                </div>
             </div>
+
         </div>
     )
 }

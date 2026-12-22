@@ -107,7 +107,7 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
                                 role='menuitem'
                                 className='flex w-full text-[14px] font-normal cursor-pointer items-center gap-4 whitespace-nowrap h-10 px-3 text-left hover:bg-gray-100'
                             >
-                                {Icon && <Icon size={24} />}
+                                {Icon && <Icon size={20} />}
                                 {item.title}
                             </button>
                         )

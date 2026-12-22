@@ -21,35 +21,38 @@ export default function useLikedVideos() {
         fetchLikedVideos()
     }, [])
 
-    const menuItems = (video) => [
-        { title: 'Save to playlist', icon: 'saveToPlaylist' },
-        { title: 'Save to watch later', icon: 'watchLater' },
-        { title: 'Share', icon: 'share' },
-        {
-            title: 'Remove from liked videos',
-            icon: 'remove',
-            onRemove: async () => {
-                await toggleLikeReaction({ targetId: video._id, type: 'like', targetType: 'video' })
-                setLikedFeed((current) => current.filter((item) => item._id !== video._id))
-            }
+    const actions = {
+        libraryOptions: () => [
+            { title: 'Download', icon: 'download' }
+        ],
+        pageMenuItems: () => [
+            { title: 'Download', icon: 'download' },
+            { title: 'Show unavailable videos', icon: 'eye' },
+        ],
+        videoOptions: (video) => [
+            { title: 'Save to playlist', icon: 'saveToPlaylist' },
+            { title: 'Save to watch later', icon: 'watchLater' },
+            { title: 'Share', icon: 'share' },
+            {
+                title: 'Remove from liked videos',
+                icon: 'remove',
+                onRemove: async () => {
+                    await toggleLikeReaction({ targetId: video._id, type: 'like', targetType: 'video' })
+                    setLikedFeed((current) => current.filter((item) => item._id !== video._id))
+                }
+            },
+        ]
+    }
+
+    return {
+        videos: likedFeed,
+        name: "liked videos",
+        slug: "liked-videos",
+        content: {
+            error,
+            loading,
         },
-    ]
-
-    const pageMenuItems = [
-        { title: 'show unavailable videos', icon: 'eye' },
-    ]
-
-    return { 
-        error, 
-        loading, 
-        feed:likedFeed, 
-        title:"Liked Videos",
-        subtitle:"videos you liked",
-        menuItems,
-        pageMenuItems,
-        pageRoute: 'playlists',
-        searchParams: {list:"liked-list"},
-        emptyMessage:"No liked videos",
-        fallbackErrorMessage:"something went wrong, couldn't load liked videos"
+        visibility: "private",
+        actions,
     }
 }

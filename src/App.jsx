@@ -52,6 +52,7 @@ export default function App() {
             <Route index element={<Profile />} />
             <Route path="subscriptions" element={<Subscription />} />
             <Route path="channels" element={<SubscribedChannels />} />
+            <Route path="playlist" element={<PlayList />} />
             <Route path="playlists" element={<PlayList />} />
             <Route path="history" element={<History />} />
           </Route>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getWatchHistory, removeFromHistory } from '../../api/history.api'
+import { addToWatchLater } from "../../api/watchlater.api";
 
 export default function useWatchHistory() {
     const [historyFeed, setHistoryFeed] = useState([]) //user video watch history
@@ -21,9 +22,15 @@ export default function useWatchHistory() {
         fetchHistory()
     }, [])
 
-    const menuItems = (video) => [
+    const videoOptions = (video) => [
         { title: 'Save to playlist', icon: 'saveToPlaylist' },
-        { title: 'Save to watch later', icon: 'watchLater' },
+        { 
+            title: 'Save to watch later', 
+            icon: 'watchLater',
+            onSave: async() => {
+                await addToWatchLater(video._id)
+            }
+        },
         { title: 'Share', icon: 'share' },
         { title: 'Download', icon: 'download' },
         {
@@ -36,15 +43,13 @@ export default function useWatchHistory() {
             }
         }
     ]
+    
     return {
         error,
         loading,
         feed: historyFeed,
-        title: "History",
-        subtitle: "videos watched",
-        menuItems,
-        pageTitle: 'Watch History',
-        pageRoute: 'history',
+        name: "History",
+        videoOptions,
         emptyMessage: "No history found",
         fallbackErrorMessage: "something went wrong, couldn't load history",
     }
