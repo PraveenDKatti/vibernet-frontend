@@ -52,7 +52,7 @@ function ProfileLibrary({ library }) {
 
     return (
         <div className="space-y-4 py-6">
-            <h3 className="text-3xl font-medium tracking-tight">
+            <h3 className="text-xl font-bold">
                 Library
             </h3>
 
@@ -87,7 +87,7 @@ function ProfileLibrary({ library }) {
                     return (
                         <div
                             key={playlist.slug}
-                            className="w-[min(17rem,100cqw)] shrink-0 space-y-2"
+                            className="space-y-2"
                         >
                             <div
                                 onClick={() => handleNavigation(playlist)}

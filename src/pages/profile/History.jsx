@@ -65,6 +65,8 @@ export default function History() {
                             video={video}
                             avatar={false}
                             split={true}
+                            thumbnailClassName="w-1/2"
+                            detailsClassName="w-1/2"
                             options={videoOptions(video)}
                         />
                     )) : (

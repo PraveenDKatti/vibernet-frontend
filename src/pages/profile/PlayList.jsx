@@ -181,6 +181,8 @@ export default function PlayList() {
                             video={video}
                             avatar={false}
                             split={true}
+                            thumbnailClassName="w-1/3"
+                            detailsClassName="w-2/3"
                             options={actions.videoOptions?.(playlist, video) ?? []}
                         />
                     ))}

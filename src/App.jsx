@@ -53,7 +53,6 @@ export default function App() {
             <Route path="subscriptions" element={<Subscription />} />
             <Route path="channels" element={<SubscribedChannels />} />
             <Route path="playlist" element={<PlayList />} />
-            <Route path="playlists" element={<PlayList />} />
             <Route path="history" element={<History />} />
           </Route>
           <Route path="/upload" element={<UploadVideo />} />

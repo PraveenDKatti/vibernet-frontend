@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import VideoCard from '../../components/common/VideoCard'
+import { useNavigate } from 'react-router-dom'
 
 export default function HistoryFeed({ watchHistory }) {
 
@@ -8,6 +9,8 @@ export default function HistoryFeed({ watchHistory }) {
     const feedTrack = useRef(null)
     const [canScrollPrev, setCanScrollPrev] = useState(false)
     const [canScrollNext, setCanScrollNext] = useState(false)
+
+    const navigate = useNavigate()
 
     const { error, loading, feed, videoOptions,
         emptyMessage = 'Nothing here yet.',
@@ -82,7 +85,7 @@ export default function HistoryFeed({ watchHistory }) {
                 </div>
                 <div className="flex text-sm font-medium h-10 space-x-2">
                     <button
-                        onClick={() => handleNavigation('history', '')}
+                        onClick={() => navigate('history')}
                         className="w-20 hover:bg-gray-200/50 rounded-full border border-gray-200">
                         View all
                     </button>
