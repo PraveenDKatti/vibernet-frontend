@@ -1,5 +1,5 @@
 import { Clock5, ArrowDownToLine, ListVideo, Forward, EllipsisVertical, Trash, Flag, Pencil, Eye, CircleMinus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useClickOutside from '../../hooks/useClickOutside'
 import useAutoPosition from '../../hooks/useAutoPosition'
 import { addToWatchLater } from '../../api/watchlater.api'
@@ -35,6 +35,28 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
     const buttonRef = useRef(null)
     const { isAuthenticated } = useAuthStore()
 
+    useEffect(() => {
+        if (!isOpen) return
+
+        const handleWheel = (event) => {
+            if (dropdownRef.current?.contains(event.target)) {
+                // Allow scrolling inside dropdown
+                return
+            }
+            // Prevent background scrolling
+            event.preventDefault()
+        }
+
+        window.addEventListener('wheel', handleWheel, {
+            passive: false,
+            capture: true,
+        })
+
+        return () => {
+            window.removeEventListener('wheel', handleWheel, true)
+        }
+    }, [isOpen])
+
     const closeMenu = () => {
         setIsOpen(false)
     }
@@ -42,7 +64,8 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
     useClickOutside(menuRef, closeMenu, dropdownRef)
     useAutoPosition(dropdownRef, buttonRef, isOpen)
 
-    const handleClick = () => {
+    const handleClick = (event) => {
+        event.preventDefault()
         const status = !isOpen
         setIsOpen(status)
         onToggleMenu?.(status)
@@ -58,7 +81,7 @@ function ThreeDotMenu({ options = [], itemId, onToggleMenu }) {
         } else {
             closeMenu()
         }
-        
+
         if (!isAuthenticated || !itemId) return
 
         if (item.title === 'Save to watch later') {
