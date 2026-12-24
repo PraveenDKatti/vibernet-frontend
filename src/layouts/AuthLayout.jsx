@@ -8,7 +8,7 @@ export default function AuthLayout({ authentication = true }) {
     const { isAuthenticated, initializing } = useAuthStore()
     const location = useLocation()
 
-    if(initializing) return <PageLoader />
+    if (initializing) return <PageLoader />
 
     if (authentication && !isAuthenticated) {
         return <Navigate to="/login" state={{ from: location }} replace />

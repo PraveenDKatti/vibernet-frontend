@@ -85,8 +85,8 @@ const Home = () => {
                 const isLastElement = nextCursor && videoId === nextCursor.lastId
 
                 return (
-                    <div 
-                        ref={isLastElement ? lastVideoElementRef : null} 
+                    <div
+                        ref={isLastElement ? lastVideoElementRef : null}
                         key={`${videoId}-${index}`}
                         className='relative group h-[max-content]' >
                         <div className='absolute inset-0 group-hover:scale-106 group-hover:bg-blue-50 transition transform duration-300 rounded-xl -z-10'></div>

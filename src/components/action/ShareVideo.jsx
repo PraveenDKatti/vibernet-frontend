@@ -11,19 +11,19 @@ const socials = [
     { title: "whatsapp", icon: <SocialIcon url="https://whatsapp.com" />, link: "" },
     { title: "facebook", icon: <SocialIcon url="https://facebook.com" />, link: "" },
     { title: "twitter", icon: <SocialIcon url="https://x.com" />, link: "" },
-    { title: "message", icon: <img style={{'max-height':'50px'}} src='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/google-messages.webp' />, link: "" },
+    { title: "message", icon: <img style={{ 'max-height': '50px' }} src='https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/google-messages.webp' />, link: "" },
     { title: "email", icon: <SocialIcon url="mailto:hello@example.com" />, link: "" },
     { title: "linkedin", icon: <SocialIcon url="https://linkedin.com" />, link: "" }
 ]
 
-function ShareVideo({onClose, videoId}) {
+function ShareVideo({ onClose, videoId }) {
     const shareRef = useRef(null)
     const navigate = useNavigate()
 
     const shareLink = getVideoShareUrl(`/watch/${videoId}`, window.location.origin)
-    useClickOutside(shareRef,onClose)
+    useClickOutside(shareRef, onClose)
 
-    const handleCopy = async()=>{
+    const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(shareLink)
         } catch (err) {

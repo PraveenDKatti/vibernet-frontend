@@ -26,11 +26,11 @@ function Report({ onClose }) {
             <form ref={reportRef} onSubmit={submitReport} className='rounded-xl w-75 md:w-90 bg-white p-5'>
                 <p className='mb-4'>Report image or title</p>
                 <div className='space-y-4'>
-                    {reasons.map((reason,index) =>
+                    {reasons.map((reason, index) =>
                         <label
                             key={index}
                             className='flex gap-4' htmlFor={`${reason}index`}>
-                            <input type="radio" name='report' id={`${reason}index`} value={reason} checked={selected == reason } onChange={e => setSelected(e.target.value)} />{reason}
+                            <input type="radio" name='report' id={`${reason}index`} value={reason} checked={selected == reason} onChange={e => setSelected(e.target.value)} />{reason}
                         </label>
                     )}
                 </div>
@@ -41,7 +41,7 @@ function Report({ onClose }) {
                         Cancel</button>
                     <button
                         type='submit'
-                        className={`rounded-full border-none ${selected ?  "opacity-100 bg-black text-white": "opacity-50 bg-gray-200"} p-3`}>
+                        className={`rounded-full border-none ${selected ? "opacity-100 bg-black text-white" : "opacity-50 bg-gray-200"} p-3`}>
                         Report
                     </button>
                 </div>

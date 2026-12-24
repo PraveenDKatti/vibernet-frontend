@@ -52,7 +52,7 @@ const SearchResults = () => {
                         { title: 'Share', icon: 'share' },
                         { title: 'Download', icon: 'download' }
                     ]} />
-                ))
+            ))
             }
             {loading && <SkeletonLoader />}
         </div>

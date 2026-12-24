@@ -24,10 +24,10 @@ export default function useWatchHistory() {
 
     const videoOptions = (video) => [
         { title: 'Save to playlist', icon: 'saveToPlaylist' },
-        { 
-            title: 'Save to watch later', 
+        {
+            title: 'Save to watch later',
             icon: 'watchLater',
-            onSave: async() => {
+            onSave: async () => {
                 await addToWatchLater(video._id)
             }
         },
@@ -43,7 +43,7 @@ export default function useWatchHistory() {
             }
         }
     ]
-    
+
     return {
         error,
         loading,

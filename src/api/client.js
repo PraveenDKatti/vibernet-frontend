@@ -23,7 +23,7 @@ client.interceptors.response.use(
 
         // 1. ADD THIS CONDITION: If it's a 401 AND NOT the login route
         if (
-            error?.response?.status === 401 && 
+            error?.response?.status === 401 &&
             !prevRequest?.sent &&
             !prevRequest?.url?.includes("/users/login") // Don't refresh on login failure
         ) {
@@ -42,7 +42,7 @@ client.interceptors.response.use(
                 return Promise.reject(refreshError);
             }
         }
-        
+
         // Return the actual error (like "Invalid Password") to your SignIn component
         return Promise.reject(error);
     }

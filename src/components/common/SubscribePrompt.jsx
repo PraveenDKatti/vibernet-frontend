@@ -19,7 +19,7 @@ export default function SubscribePrompt({ action, onClose }) {
             title: "Want to join the conversation?",
             label: "Log in to continue"
         },
-        'playlist':{
+        'playlist': {
             title: "Want to watch this again later?",
             label: "Log in to add this video to a playlist."
         }

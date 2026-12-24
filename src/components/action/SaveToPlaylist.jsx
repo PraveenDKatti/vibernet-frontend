@@ -8,7 +8,7 @@ import SubscribePrompt from '../common/SubscribePrompt'
 import useAutoPosition from '../../hooks/useAutoPosition'
 import { createPortal } from 'react-dom'
 
-function SaveToPlaylist({onClose, itemId, anchorRef}) {
+function SaveToPlaylist({ onClose, itemId, anchorRef }) {
     const [playlists, setPlaylists] = useState([])
     const [name, setName] = useState('')
     const [visibility, setVisibility] = useState('')
@@ -26,15 +26,14 @@ function SaveToPlaylist({onClose, itemId, anchorRef}) {
         popupRef
     )
     useAutoPosition(popupRef, anchorRef, Boolean(anchorRef))
-    const fetchPlaylists = useCallback(async()=>{
+    const fetchPlaylists = useCallback(async () => {
         const response = await getMyPlaylists()
-        console.log(response)
         setPlaylists(response.data)
-    },[itemId])
+    }, [itemId])
 
-    useEffect(()=>{
+    useEffect(() => {
         fetchPlaylists()
-    },[])
+    }, [])
 
     const handlePlaylist = async (playlist, itemId) => {
         try {

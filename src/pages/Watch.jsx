@@ -6,15 +6,15 @@ import SuggestedVideos from '../components/watch/SuggestedVideos'
 import VideoInfo from '../components/watch/VideoInfo'
 import SkeletonLoader from '../components/common/SkeletonLoader'
 import useAuthStore from '../store/authStore'
-import {updateHistory} from '../api/history.api'
+import { updateHistory } from '../api/history.api'
 
 export default function Watch() {
     const { videoId } = useParams()
-    const {isAuthenticated} = useAuthStore()
-    const {currentVideo, fetchVideo} = useVideoStore()
+    const { isAuthenticated } = useAuthStore()
+    const { currentVideo, fetchVideo } = useVideoStore()
 
-    async function updateWatchHistory(){
-        if(!isAuthenticated) return;
+    async function updateWatchHistory() {
+        if (!isAuthenticated) return;
         await updateHistory(videoId)
     }
 

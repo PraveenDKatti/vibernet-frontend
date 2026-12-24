@@ -15,7 +15,7 @@ export default function HistoryFeed({ watchHistory }) {
     const { error, loading, feed, videoOptions,
         emptyMessage = 'Nothing here yet.',
         fallbackErrorMessage = 'Unable to load content.', } = watchHistory
-        
+
     const historyFeed = watchHistory.feed.map(item => item.video)
 
     const updateScrollButtons = () => {

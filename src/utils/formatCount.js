@@ -11,11 +11,11 @@ export const formatCount = (totalCount) => {
     if (totalCount >= billion) {
         return (totalCount / billion).toFixed(2) + 'B'
     }
-    
+
     if (totalCount >= million) {
         return (totalCount / million).toFixed(2) + 'M'
     }
-    
+
     if (totalCount >= thousand) {
         return (totalCount / thousand).toFixed(2) + 'K'
     }

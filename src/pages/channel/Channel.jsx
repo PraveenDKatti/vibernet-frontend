@@ -58,7 +58,7 @@ export default function Channel() {
 
             if (e.currentTarget.textContent === "Subscribe") {
                 await subscribeChannel(username);
-            } else if(e.currentTarget.textContent === "Subscribed") {
+            } else if (e.currentTarget.textContent === "Subscribed") {
                 await unsubscribeChannel(username);
             }
         } catch (error) {
