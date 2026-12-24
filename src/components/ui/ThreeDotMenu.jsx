@@ -1,4 +1,4 @@
-import { Clock5, ArrowDownToLine, ListVideo, Forward, EllipsisVertical, Trash, Flag, Pencil } from 'lucide-react'
+import { Clock5, ArrowDownToLine, ListVideo, Forward, EllipsisVertical, Trash, Flag, Pencil, Eye, CircleMinus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import useClickOutside from '../../hooks/useClickOutside'
 import useAutoPosition from '../../hooks/useAutoPosition'
@@ -17,6 +17,8 @@ const optionIcons = {
     remove: Trash,
     report: Flag,
     edit: Pencil,
+    eye: Eye,
+    pop: CircleMinus,
 }
 
 const actionComponents = {

@@ -56,7 +56,7 @@ function ProfileLibrary({ library }) {
                 Library
             </h3>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-4 gap-4">
                 {playlists.map(playlist => {
 
                     // Individual playlist state

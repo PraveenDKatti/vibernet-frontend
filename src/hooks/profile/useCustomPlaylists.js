@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getUserPlaylists, getMyPlaylists, deletePlaylist } from '../../api/playlist.api'
+import { getUserPlaylists, getMyPlaylists, deletePlaylist, removeVideoFromPlaylist } from '../../api/playlist.api'
 import { useParams } from 'react-router-dom'
 
 export default function useCustomPlaylists() {

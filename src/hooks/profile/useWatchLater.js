@@ -29,7 +29,7 @@ export default function useWatchLater() {
         pageMenuItems: () => [
             { title: 'Download', icon: 'download' },
             { title: 'Show unavailable videos', icon: 'eye' },
-            { title: 'Remove watched videos', icon: 'minus' }
+            { title: 'Remove watched videos', icon: 'pop' }
         ],
         videoOptions: (video) => [
             { title: 'Save to playlist', icon: 'saveToPlaylist' },

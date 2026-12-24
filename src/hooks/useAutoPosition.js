@@ -2,41 +2,56 @@
 import { useLayoutEffect } from 'react'
 
 export default function useAutoPosition(menuRef, anchorRef, isOpen) {
-  useLayoutEffect(() => {
-    if (!isOpen) return;
+    useLayoutEffect(() => {
+        if (!isOpen) return;
 
-    const menu = menuRef?.current
-    const anchor = anchorRef?.current
-    if (!menu || !anchor) return;
+        const menu = menuRef?.current
+        const anchor = anchorRef?.current
 
-    const updatePosition = () => {
-      const anchorRect = anchor.getBoundingClientRect()
-      const menuRect = menu.getBoundingClientRect()
-      const gap = 8
-      const viewportWidth = document.documentElement.clientWidth
-      const viewportHeight = document.documentElement.clientHeight
-      const maxLeft = Math.max(gap, viewportWidth - menuRect.width - gap)
-      const maxTop = Math.max(gap, viewportHeight - menuRect.height - gap)
-      const preferredTop = anchorRect.bottom + gap
-      const top = preferredTop + menuRect.height <= viewportHeight - gap
-        ? preferredTop
-        : anchorRect.top - menuRect.height - gap
-      const left = anchorRect.right - menuRect.width
+        if (!menu || !anchor) return;
 
-      menu.style.left = `${Math.min(Math.max(gap, left), maxLeft)}px`
-      menu.style.top = `${Math.min(Math.max(gap, top), maxTop)}px`
-    }
+        const updatePosition = () => {
 
-    updatePosition()
-    const resizeObserver = new ResizeObserver(updatePosition)
-    resizeObserver.observe(menu)
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
+            // Get dimensions and positions
+            const anchorRect = anchor.getBoundingClientRect()
+            const menuRect = menu.getBoundingClientRect()
+            const viewportWidth = document.documentElement.clientWidth
+            const viewportHeight = document.documentElement.clientHeight
 
-    return () => {
-      resizeObserver.disconnect()
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
-    }
-  }, [menuRef, anchorRef, isOpen])
+            // Calculate maximum allowed positions
+            const maxLeft = Math.max(0, viewportWidth - menuRect.width)
+            const maxTop = Math.max(0, viewportHeight - menuRect.height)
+
+            // Preferred positions
+            const preferredRight = anchorRect.right - 20
+            const preferredTop = anchorRect.bottom + 8
+
+            // Horizontal placement: right first, then left
+            const left = preferredRight + menuRect.width <= viewportWidth
+                ? preferredRight
+                : anchorRect.left - menuRect.width + 20
+
+            // Vertical placement: bottom first, then top
+            const top = preferredTop + menuRect.height <= viewportHeight
+                ? preferredTop
+                : anchorRect.top - menuRect.height - 8
+
+            // Keep menu within viewport
+            menu.style.left = `${Math.min(Math.max(0, left), maxLeft)}px`
+            menu.style.top = `${Math.min(Math.max(0, top), maxTop)}px`
+        }
+
+        updatePosition()
+
+        const resizeObserver = new ResizeObserver(updatePosition)
+        resizeObserver.observe(menu)
+
+        window.addEventListener('resize', updatePosition)
+
+        return () => {
+            resizeObserver.disconnect()
+            window.removeEventListener('resize', updatePosition)
+        }
+
+    }, [menuRef, anchorRef, isOpen])
 }
