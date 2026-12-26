@@ -177,14 +177,14 @@ export default function CommentSection() {
                 <div className="text-center text-gray-500">No comments yet.</div>
             ) : (
                 <div className="space-y-6">
-                    {comments.map((c) => {
-                        const isOwner = user?._id === c?.owner?._id;
+                    {comments.map((comment) => {
+                        const isOwner = user?._id === comment?.owner?._id;
 
                         return (
-                            <div key={c._id} className="flex space-x-4">
-                                <Link to={`/${c?.owner?.username}`} className="shrink-0">
+                            <div key={comment._id} className="flex space-x-4">
+                                <Link to={`/@${comment?.owner?.username}`} className="shrink-0">
                                     <img
-                                        src={c?.owner?.avatar}
+                                        src={comment?.owner?.avatar}
                                         alt="avatar"
                                         className="rounded-full w-9 h-9 object-cover hover:opacity-85 transition cursor-pointer"
                                     />
@@ -192,33 +192,33 @@ export default function CommentSection() {
 
                                 <div className="flex-1">
                                     <div className="flex space-x-4 text-sm">
-                                        <Link to={`/${c?.owner?.username}`} className="font-medium hover:underline cursor-pointer">
-                                            {c?.owner?.username || "Unknown"}
+                                        <Link to={`/@${comment?.owner?.username}`} className="font-medium hover:underline cursor-pointer">
+                                            {comment?.owner?.username || "Unknown"}
                                         </Link>
                                         <p className="text-gray-500">
-                                            {formatActionTime(c.createdAt)}
+                                            {formatActionTime(comment.createdAt)}
                                         </p>
                                     </div>
 
-                                    <p className="mt-1">{c.content}</p>
+                                    <p className="mt-1">{comment.content}</p>
 
                                     <div className="flex space-x-4 mt-2 text-sm">
                                         <div className="flex space-x-2 items-center">
                                             <ThumbsUp
                                                 size={18}
-                                                fill={c.isLiked ? "black" : "white"}
-                                                onClick={() => handleReaction(c._id, "like")}
+                                                fill={comment.isLiked ? "black" : "white"}
+                                                onClick={() => handleReaction(comment._id, "like")}
                                             />
-                                            <p className="text-gray-500">{c.likesCount || 0}</p>
+                                            <p className="text-gray-500">{comment.likesCount || 0}</p>
                                         </div>
 
                                         <div className="flex space-x-2 items-center">
                                             <ThumbsDown
                                                 size={18}
-                                                fill={c.isDisliked ? "black" : "white"}
-                                                onClick={() => handleReaction(c._id, "dislike")}
+                                                fill={comment.isDisliked ? "black" : "white"}
+                                                onClick={() => handleReaction(comment._id, "dislike")}
                                             />
-                                            <p className="text-gray-500">{c.dislikesCount || 0}</p>
+                                            <p className="text-gray-500">{comment.dislikesCount || 0}</p>
                                         </div>
 
                                         <button className="font-medium hover:underline">
@@ -232,21 +232,21 @@ export default function CommentSection() {
                                     <EllipsisVertical
                                         className="cursor-pointer"
                                         size={18}
-                                        onClick={() => toggleDropdown(c._id)}
+                                        onClick={() => toggleDropdown(comment._id)}
                                     />
 
-                                    {activeDropdown === c._id && (
+                                    {activeDropdown === comment._id && (
                                         <div className="absolute right-0 mt-2 w-28 bg-white rounded-lg shadow-[0_0_10px_rgba(0,0,0,0.15)] py-1 z-50">
                                             {isOwner ? (
                                                 <>
                                                     <button
-                                                        onClick={() => handleEdit(c._id)}
+                                                        onClick={() => handleEdit(comment._id)}
                                                         className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 rounded-lg"
                                                     >
                                                         Edit
                                                     </button>
                                                     <button
-                                                        onClick={() => handleDelete(c._id)}
+                                                        onClick={() => handleDelete(comment._id)}
                                                         className="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-gray-100 rounded-lg"
                                                     >
                                                         Delete

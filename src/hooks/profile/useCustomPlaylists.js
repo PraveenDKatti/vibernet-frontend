@@ -62,7 +62,6 @@ export default function useCustomPlaylists() {
                 icon: 'remove',
                 onRemove: async () => {
                     await removeVideoFromPlaylist(playlist._id, video._id)
-                    setPlaylists((current) => current.filter((item) => item._id !== video._id))
                 }
             },
         ]

@@ -102,7 +102,7 @@ const Home = () => {
                                 <div className="flex flex-1 space-x-3">
                                     <div className='z-50 shrink-0'>
                                         <Link
-                                            to={`/${video.owner.username}`}
+                                            to={`/@${video.owner.username}`}
                                             onClick={(e) => e.stopPropagation()}>
                                             <img src={video.owner.avatar} alt={video.owner.username} className='rounded-full w-10 h-10 object-cover hover:opacity-85 transition' />
                                         </Link>
@@ -110,7 +110,7 @@ const Home = () => {
                                     <div className=''>
                                         <p className="font-medium">{video.title}</p>
                                         <Link
-                                            to={`/${video.owner.username}`}
+                                            to={`/@${video.owner.username}`}
                                             className="z-50 text-sm text-gray-500 hover:text-gray-800"
                                             onClick={(e) => e.stopPropagation()}>{video.owner.username}
                                         </Link>

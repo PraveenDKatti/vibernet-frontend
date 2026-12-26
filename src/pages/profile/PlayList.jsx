@@ -120,7 +120,7 @@ export default function PlayList() {
                     <div>
                         {user && (
                             <Link
-                                to={`/${user.username}`}
+                                to={`/@${user.username}`}
                                 onClick={e => e.stopPropagation()}
                             >
                                 <p className="text-white">

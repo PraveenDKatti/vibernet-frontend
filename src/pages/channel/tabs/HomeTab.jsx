@@ -2,9 +2,15 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { getAllVideos } from "../../../api/video.api";
 import VideoCard from "../../../components/common/VideoCard";
+import NotFound from "../../NotFound";
 
 export default function HomeTab() {
-    const { username } = useParams();
+    let { username } = useParams();
+    if (!username?.startsWith('@')) {
+        return <NotFound />;
+    }
+    
+    username = username.slice(1);
 
     const [videos, setVideos] = useState([0, 0]);
     const [loading, setLoading] = useState(true);

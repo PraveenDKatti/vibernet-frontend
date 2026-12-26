@@ -4,9 +4,15 @@ import useAuthStore from "../../../store/authStore";
 import { channelPosts } from "../../../api/post.api";
 import PostForm from "../../../components/community/PostForm";
 import PostCard from "../../../components/community/PostCard";
+import NotFound from "../../NotFound";
 
 export default function CommunityTab() {
-    const { username } = useParams();
+    let { username } = useParams();
+    if (!username?.startsWith('@')) {
+        return <NotFound />;
+    }
+    
+    username = username.slice(1);
     const { user } = useAuthStore();
 
     const [posts, setPosts] = useState([]);

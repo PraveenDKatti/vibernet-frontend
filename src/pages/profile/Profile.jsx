@@ -20,7 +20,7 @@ export default function Profile() {
                 <img src={user?.avatar} className="rounded-full w-30 h-30" />
                 <div className="space-y-2">
                     <p className="text-4xl font-bold">{user?.fullName}</p>
-                    <Link to={`/${user.username}`}>
+                    <Link to={`/@${user.username}`}>
                         <div className="flex text-sm space-x-1 text-gray-600">
                             <p>@{user?.username}</p>
                             <span>•</span>

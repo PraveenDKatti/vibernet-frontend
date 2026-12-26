@@ -55,7 +55,7 @@ export default function UploadVideo() {
         const success = await publishVideo(formData);
 
         if (success) {
-            navigate(`/${user.username}/videos`);
+            navigate(`/@${user.username}/videos`);
         }
     }
     const handleClose = () => {

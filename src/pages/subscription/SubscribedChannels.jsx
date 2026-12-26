@@ -35,7 +35,7 @@ export default function SubscribedChannels() {
         if (item.label === "Unsubscribe") {
             try {
                 await unsubscribeChannel(targetChannel.channelDetails.username)
-                setChannels(prev => prev.filter(c => c.channelDetails._id !== targetChannel.channelDetails._id))
+                setChannels(prev => prev.filter(channel => channel.channelDetails._id !== targetChannel.channelDetails._id))
             } catch (error) {
                 console.error("Failed to unsubscribe", error)
             }
@@ -44,8 +44,8 @@ export default function SubscribedChannels() {
 
         // Update ONLY the specific channel's notification setting inside the state array
         setChannels(prev =>
-            prev.map(c =>
-                c.channelDetails._id === targetChannel.channelDetails._id
+            prev.map(channel =>
+                channel.channelDetails._id === targetChannel.channelDetails._id
                     ? { ...c, notificationPreference: item.label }
                     : c
             )
@@ -94,28 +94,28 @@ export default function SubscribedChannels() {
 
             {/* Channels Layout */}
             <div className='space-y-6'>
-                {channels.map((c) => {
-                    const subscribersCount = formatCount(c.channelDetails.subscribersCount)
+                {channels.map((channel) => {
+                    const subscribersCount = formatCount(channel.channelDetails.subscribersCount)
                     return (
                         <div
-                            key={c.channelDetails._id}
+                            key={channel.channelDetails._id}
                             className="flex justify-between items-center"
                         >
                             {/* Left Section */}
-                            <div onClick={() => navigate(`/${c.channelDetails.username}`)} className='flex gap-4 items-center cursor-pointer'>
+                            <div onClick={() => navigate(`/@${channel.channelDetails.username}`)} className='flex gap-4 items-center cursor-pointer'>
                                 <img
-                                    src={c.channelDetails.avatar}
-                                    alt={c.channelDetails.username}
+                                    src={channel.channelDetails.avatar}
+                                    alt={channel.channelDetails.username}
                                     className='w-26 h-26 rounded-full object-cover'
                                 />
                                 <div className='space-y-1'>
-                                    <p className='font-semibold'>{c.channelDetails.fullName}</p>
+                                    <p className='font-semibold'>{channel.channelDetails.fullName}</p>
                                     <div className='flex gap-2 text-sm text-gray-600'>
-                                        <p>@{c.channelDetails.username}</p>
+                                        <p>@{channel.channelDetails.username}</p>
                                         <span>•</span>
                                         <p>{subscribersCount} subscribers</p>
                                     </div>
-                                    <p className='text-sm text-gray-500 line-clamp-1'>{c.channelDetails.description}</p>
+                                    <p className='text-sm text-gray-500 line-clamp-1'>{channel.channelDetails.description}</p>
                                 </div>
                             </div>
 
@@ -125,7 +125,7 @@ export default function SubscribedChannels() {
                                     <button className='flex justify-between items-center bg-zinc-200/60 hover:bg-zinc-200 rounded-full w-40 p-3 text-sm font-medium transition-all'>
                                         <span className='flex space-x-2 items-center'>
                                             <Bell size={16} />
-                                            <span>{c.notificationPreference || "All"}</span>
+                                            <span>{channel.notificationPreference || "All"}</span>
                                         </span>
                                         <ChevronDown size={16} />
                                     </button>

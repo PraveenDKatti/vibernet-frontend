@@ -4,9 +4,15 @@ import { getUserPlaylists } from "../../../api/playlist.api";
 import { useParams } from "react-router-dom";
 import { EllipsisVertical } from "lucide-react";
 import { formatActionTime } from "../../../utils/formatActionTime";
+import NotFound from "../../NotFound";
 
 export default function PlaylistsTab() {
-    const { username } = useParams();
+    let { username } = useParams();
+    if (!username?.startsWith('@')) {
+        return <NotFound />;
+    }
+    
+    username = username.slice(1);
     const { user } = useAuthStore();
     const [channelPlaylists, setChannelPlaylists] = useState([]);
     const [loading, setLoading] = useState(true);

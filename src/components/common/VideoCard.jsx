@@ -46,7 +46,7 @@ export default function VideoCard({
                             alt="avatar"
                             onClick={(e) => {
                                 e.stopPropagation();
-                                navigate(`/${video?.owner?.username}`);
+                                navigate(`/@${video?.owner?.username}`);
                             }}
                         />
                     }
@@ -59,7 +59,7 @@ export default function VideoCard({
                                 className="text-xs text-zinc-500 mt-1 cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 hover:underline"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    navigate(`/${video?.owner?.username}`);
+                                    navigate(`/@${video?.owner?.username}`);
                                 }}
                             >
                                 {video?.owner?.fullName}

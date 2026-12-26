@@ -4,6 +4,7 @@ import { subscribeChannel, unsubscribeChannel } from "../../api/subscription.api
 import { channelProfile } from "../../api/user.api"
 import useAuthStore from "../../store/authStore"
 import LoadingScreen from "../../components/common/LoadingScreen"
+import NotFound from "../NotFound"
 
 const tabs = [
     { id: "Home", label: "Home" },
@@ -14,7 +15,13 @@ const tabs = [
 ];
 
 export default function Channel() {
-    const { username } = useParams();
+    let { username } = useParams();
+    if (!username?.startsWith('@')) {
+        return <NotFound />;
+    }
+    
+    username = username.slice(1);
+
     const { user } = useAuthStore();
     const navigate = useNavigate();
     const [channel, setChannel] = useState(null);

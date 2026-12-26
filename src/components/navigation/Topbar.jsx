@@ -32,7 +32,7 @@ export default function TopBar({ onMenuClick }) {
 
   const handleAction = (item) => {
     if(item.label === "Upload Video"){ navigate('/upload')}
-    if(item.label === "Create Post"){ navigate(`/${user.username}/community`)}
+    if(item.label === "Create Post"){ navigate(`/@${user.username}/community`)}
   }
 
   const handleStart = async () => {

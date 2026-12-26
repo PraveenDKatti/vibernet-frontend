@@ -72,11 +72,11 @@ export default function VideoInfo() {
                 <p className='leading-none text-xl font-bold'>{video.title}</p>
                 <div className='flex justify-between items-center'>
                     <div className='flex space-x-4'>
-                        <Link to={`/${video.owner.username}`}>
+                        <Link to={`/@${video.owner.username}`}>
                             <img src={video.owner.avatar} className='rounded-full bg-yellow-500 h-10 w-10 hover:opacity-85 transition' />
                         </Link>
                         <div className='text-sm'>
-                            <Link to={`/${video.owner.username}`} className="font-semibold hover:underline">{video.owner.username}</Link>
+                            <Link to={`@/${video.owner.username}`} className="font-semibold hover:underline">{video.owner.username}</Link>
                             <p className='text-gray-500 text-sm'>{subscriberCount} subscribers</p>
                         </div>
                         <div className='relative'>
@@ -151,7 +151,7 @@ export default function VideoInfo() {
                 </div>
                 <div className='flex justify-between items-center'>
                     <div className='flex space-x-4'>
-                        <Link to={`/${video.owner.username}`}>
+                        <Link to={`/@${video.owner.username}`}>
                             <img src={video.owner.avatar} className='rounded-full bg-yellow-500 h-10 w-10 hover:opacity-85 transition' />
                         </Link>
                         <button
