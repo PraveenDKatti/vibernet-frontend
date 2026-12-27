@@ -9,21 +9,23 @@ import { formatCount } from '../../utils/formatCount'
 export default function SubscribedChannels() {
     const [sortType, setSortType] = useState('A-Z') // 'A-Z' | 'latest'
     const [channels, setChannels] = useState([])
-    const [loading, setLoading] = useState(true) // Added loading state
+    const [loading, setLoading] = useState(false) // Added loading state
+    const [error, setError] = useState(null)
 
     const navigate = useNavigate()
 
     useEffect(() => {
         async function fetchChannelsData() {
+            setLoading(true)
             try {
-                const response = await getSubscribedChannels()
-                const updatedData = (response?.data || []).map(c => ({
+                const { data } = await getSubscribedChannels()
+                const updatedData = (data || []).map(c => ({
                     ...c,
                     notificationPreference: "All" // Fallback if backend doesn't provide this yet
                 }))
                 setChannels(updatedData)
             } catch (error) {
-                console.error(error)
+                setError(error)
             } finally {
                 setLoading(false)
             }
@@ -50,6 +52,23 @@ export default function SubscribedChannels() {
                     : c
             )
         )
+    }
+
+    if (!channels) {
+        return <p className='text-center'>No channels data found.</p>
+    }
+
+    if (error) {
+        return <p role="alert">{error}</p>;
+    }
+
+    if (channels && loading) {
+        return (
+            <div className="flex justify-center items-center h-60">
+                <p className="text-gray-500">Loading channels...</p>
+                <LoadingScreen />
+            </div>
+        );
     }
 
     return (

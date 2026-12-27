@@ -2,37 +2,38 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { getAllVideos } from "../../../api/video.api";
 import VideoCard from "../../../components/common/VideoCard";
-import NotFound from "../../NotFound";
 
 export default function HomeTab() {
-    let { username } = useParams();
-    if (!username?.startsWith('@')) {
-        return <NotFound />;
-    }
     
-    username = username.slice(1);
-
     const [videos, setVideos] = useState([0, 0]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null)
 
+    const { username: routeUsername } = useParams() 
+    const isValidRoute = routeUsername?.startsWith("@") && routeUsername.length > 1;
+    const username = isValidRoute ? routeUsername.slice(1) : null;
+
+    const featuredVideos = videos
+    const latestVideos = videos;
 
     useEffect(() => {
         async function fetchChannelData() {
+            setLoading(true);
             try {
-                setLoading(true);
                 const resVideos = await getAllVideos({ username });
                 setVideos(resVideos.data.docs);
             } catch (error) {
-                console.error("Failed to fetch channel data:", error);
+                setError("Failed to fetch channel data:", error);
             } finally {
                 setLoading(false);
             }
         }
-
-        if (username) {
-            fetchChannelData();
-        }
+        fetchChannelData()
     }, [username]);
+
+    if (error) {
+        return <p role="alert">{error.message}</p>;
+    }
 
     if (loading) {
         return (
@@ -50,10 +51,6 @@ export default function HomeTab() {
         );
     }
 
-    const featuredVideos = videos
-    const latestVideos = videos;
-
-
     return (
         <div className="py-6 space-y-8">
             {/* Featured Video */}
@@ -62,7 +59,7 @@ export default function HomeTab() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                     {
                         featuredVideos.map((video) => {
-                            return <VideoCard video={video} avatar={false} />
+                            return <VideoCard key={video._id} video={video} avatar={false} />
                         })}
                 </div>
             </div>

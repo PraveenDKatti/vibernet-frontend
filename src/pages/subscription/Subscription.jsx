@@ -4,6 +4,7 @@ import useAuthStore from '../../store/authStore'
 import { getSubscribedFeed } from '../../api/subscription.api'
 import LoadingScreen from '../../components/common/LoadingScreen'
 import VideoCard from '../../components/common/VideoCard'
+import SkeletonLoader from '../../components/common/SkeletonLoader'
 
 export default function Subscription() {
     const [subscriptions, setSubscriptions] = useState([])
@@ -14,12 +15,11 @@ export default function Subscription() {
     const navigate = useNavigate()
 
     useEffect(() => {
-        setLoading(true)
-        setError(null)
         async function fetchSubscriptionData() {
+            setLoading(true)
             try {
-                const response = await getSubscribedFeed()
-                setSubscriptions(response?.data || [])
+                const { data } = await getSubscribedFeed()
+                setSubscriptions(data || [])
             } catch (err) {
                 setError(err.message || "Subscribed data not found")
             } finally {
@@ -28,6 +28,24 @@ export default function Subscription() {
         }
         fetchSubscriptionData()
     }, [user])
+
+    if (error) {
+        return (
+            <p>{error.message}</p>
+        )
+    }
+
+    if (loading) {
+        return (
+            <div className="grid grid-cols-3 gap-4">
+                {Array.from({ length: 3 }).map((_, index) => (
+                    <div key={index} className="h-48">
+                        <SkeletonLoader direct="column" />
+                    </div>
+                ))}
+            </div>
+        )
+    }
 
     return (
         <div className="space-y-6">

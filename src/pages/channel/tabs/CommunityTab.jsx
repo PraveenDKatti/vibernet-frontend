@@ -1,32 +1,28 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
-import useAuthStore from "../../../store/authStore";
+import { Navigate, useOutletContext, useParams } from "react-router-dom";
 import { channelPosts } from "../../../api/post.api";
 import PostForm from "../../../components/community/PostForm";
 import PostCard from "../../../components/community/PostCard";
-import NotFound from "../../NotFound";
 
 export default function CommunityTab() {
-    let { username } = useParams();
-    if (!username?.startsWith('@')) {
-        return <NotFound />;
-    }
-    
-    username = username.slice(1);
-    const { user } = useAuthStore();
 
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null)
 
-    const isOwner = user?.username === username;
+    const { username: routeUsername } = useParams() 
+    const isValidRoute = routeUsername?.startsWith("@") && routeUsername.length > 1;
+    const username = isValidRoute ? routeUsername.slice(1) : null;
+
+    const { isOwner } = useOutletContext();
 
     const fetchPosts = useCallback(async () => {
+        setLoading(true);
         try {
-            setLoading(true);
             const response = await channelPosts(username);
             setPosts(response?.data || []);
         } catch (error) {
-            console.error("Fetch posts error:", error);
+            setError("Fetch posts error:", error);
             setPosts([]);
         } finally {
             setLoading(false);
@@ -38,6 +34,10 @@ export default function CommunityTab() {
             fetchPosts();
         }
     }, [username, fetchPosts]);
+
+    if (error) {
+        return <p role="alert">{error.message}</p>;
+    }
 
     if (loading) {
         return (

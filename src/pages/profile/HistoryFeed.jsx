@@ -18,6 +18,19 @@ export default function HistoryFeed({ watchHistory }) {
 
     const historyFeed = watchHistory.feed.map(item => item.video)
 
+    useEffect(() => {
+        const viewport = listWindow.current
+        const track = feedTrack.current
+        if (!viewport || !track) return
+
+        updateScrollButtons()
+        const resizeObserver = new ResizeObserver(updateScrollButtons)
+        resizeObserver.observe(viewport)
+        resizeObserver.observe(track)
+
+        return () => resizeObserver.disconnect()
+    }, [feed])
+
     const updateScrollButtons = () => {
         const viewport = listWindow.current
         if (!viewport) return
@@ -38,19 +51,6 @@ export default function HistoryFeed({ watchHistory }) {
             behavior: 'smooth',
         })
     }
-
-    useEffect(() => {
-        const viewport = listWindow.current
-        const track = feedTrack.current
-        if (!viewport || !track) return
-
-        updateScrollButtons()
-        const resizeObserver = new ResizeObserver(updateScrollButtons)
-        resizeObserver.observe(viewport)
-        resizeObserver.observe(track)
-
-        return () => resizeObserver.disconnect()
-    }, [feed])
 
     if (error) {
         const message = error?.message || fallbackErrorMessage

@@ -12,8 +12,8 @@ export default function SuggestedVideos() {
         async function fetchVideos() {
             setLoading(true)
             try {
-                const response = await getAllVideos()
-                setSugggestedVideos(response.data.docs)
+                const { data } = await getAllVideos()
+                setSugggestedVideos(data?.docs)
             } catch (err) {
                 setError(err)
             } finally {

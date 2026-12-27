@@ -2,11 +2,12 @@
 import { useLayoutEffect } from 'react'
 
 export default function useAutoPosition(menuRef, anchorRef, isOpen) {
+    
+    const menu = menuRef?.current
+    const anchor = anchorRef?.current
+
     useLayoutEffect(() => {
         if (!isOpen) return;
-
-        const menu = menuRef?.current
-        const anchor = anchorRef?.current
 
         if (!menu || !anchor) return;
 

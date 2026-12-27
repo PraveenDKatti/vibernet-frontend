@@ -1,40 +1,37 @@
 import React, { useEffect, useState } from "react";
-import useAuthStore from "../../../store/authStore";
 import { getUserPlaylists } from "../../../api/playlist.api";
 import { useParams } from "react-router-dom";
 import { EllipsisVertical } from "lucide-react";
 import { formatActionTime } from "../../../utils/formatActionTime";
-import NotFound from "../../NotFound";
 
 export default function PlaylistsTab() {
-    let { username } = useParams();
-    if (!username?.startsWith('@')) {
-        return <NotFound />;
-    }
-    
-    username = username.slice(1);
-    const { user } = useAuthStore();
-    const [channelPlaylists, setChannelPlaylists] = useState([]);
-    const [loading, setLoading] = useState(true);
 
+    const [channelPlaylists, setChannelPlaylists] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null)
+
+    const { username: routeUsername } = useParams()
+    const isValidRoute = routeUsername?.startsWith("@") && routeUsername.length > 1;
+    const username = isValidRoute ? routeUsername.slice(1) : null;
 
     useEffect(() => {
         async function fetchChannelPlaylists() {
+            setLoading(true);
             try {
-                setLoading(true);
-                const response = await getUserPlaylists(username);
-                setChannelPlaylists(response.data.docs || []);
+                const { data } = await getUserPlaylists(username);
+                setChannelPlaylists(data?.docs || []);
             } catch (error) {
-                console.error(error);
+                setError(error);
             } finally {
                 setLoading(false);
             }
         }
-
-        if (username) {
-            fetchChannelPlaylists();
-        }
+        fetchChannelPlaylists();
     }, [username]);
+
+    if (error) {
+        return <p role="alert" className="text-center">{error.message}</p>;
+    }
 
     if (loading) {
         return (
@@ -47,7 +44,7 @@ export default function PlaylistsTab() {
     if (!channelPlaylists.length) {
         return (
             <div className="flex justify-center items-center h-60">
-                <p className="text-gray-500">Playlists not found</p>
+                <p className="text-gray-500">No Playlists found </p>
             </div>
         );
     }

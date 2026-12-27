@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { useOutletContext, Navigate } from "react-router-dom";
 import { UserRound } from 'lucide-react';
 import { updateAccount, avatar, cover } from "../../../api/user.api";
 import Input from "../../../components/ui/Input";
@@ -7,23 +6,14 @@ import Textarea from "../../../components/ui/Textarea";
 import Button from "../../../components/ui/Button";
 
 export default function ChannelTab() {
-    const { isOwner } = useOutletContext();
 
-    const [previews, setPreviews] = useState({
-        cover: "",
-        avatar: "",
-    });
-    const [links, setLinks] = useState([
-        { title: "", url: "" }
-    ]);
+    const [previews, setPreviews] = useState({ cover: "", avatar: "", });
+    const [links, setLinks] = useState([{ title: "", url: "" }]);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null)
     const [message, setMessage] = useState("");
 
     const formRef = useRef(null);
-
-    if (!isOwner) {
-        return <Navigate to=".." replace />;
-    }
 
     const handleFilePreview = (e) => {
         const { name, files } = e.target;
@@ -103,11 +93,19 @@ export default function ChannelTab() {
 
         } catch (error) {
             setMessage(error.response?.data?.message || "Failed to update channel settings");
-            console.error("Submission error:", error);
+            setError("Submission error:", error);
         } finally {
             setLoading(false);
         }
     };
+
+    if (error) {
+        return <p role="alert">{error.message}</p>;
+    }
+
+    if (loading) {
+        return <LoadingScreen />
+    }
 
     return (
         <form

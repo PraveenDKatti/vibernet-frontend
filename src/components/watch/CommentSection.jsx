@@ -15,75 +15,29 @@ import EmojiPicker from "emoji-picker-react";
 import LoadingScreen from "../common/LoadingScreen"
 
 export default function CommentSection() {
-    const { user, isAuthenticated } = useAuthStore();
     const [loading, setLoading] = useState(false)
-    const [error, setError] = useState(null)
-
-    const video = useVideoStore((s) => s.currentVideo)
-    const videoId = video?._id
-    const commentsCount = video?.commentsCount
-
+    const [error, setError] = useState(null)    
     const [text, setText] = useState("");
     const [comments, setComments] = useState([]);
     const [openEmoji, setOpenEmoji] = useState(false);
     const [activeDropdown, setActiveDropdown] = useState(null);
+
+    const { _id:videoId, commentsCount } = useVideoStore((s) => s.currentVideo) || {}
+    const { user, isAuthenticated } = useAuthStore();
 
     useEffect(() => {
         if (videoId) fetchComments();
     }, [videoId]);
 
     const fetchComments = async () => {
+        setLoading(true)
         try {
             const { data } = await getVideoComments(videoId);
             setComments(data?.docs || []);
         } catch (err) {
-            console.error(err);
-        }
-    };
-
-    const handleReaction = async (commentId, type) => {
-        try {
-            await toggleLikeReaction({
-                targetId: commentId,
-                type,
-                targetType: "comment"
-            });
-            fetchComments(); // refresh counts and flags
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
-    const handleAdd = async () => {
-        if (!text.trim()) return;
-        try {
-            await addVideoComment({ videoId, content: text });
-            setText("");
-            fetchComments();
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
-    const handleEdit = async (id) => {
-        if (!text.trim()) return;
-        try {
-            await updateComment({ commentId: id, content: text });
-            setText("");
-            setActiveDropdown(null);
-            fetchComments();
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
-    const handleDelete = async (id) => {
-        try {
-            await deleteComment(id);
-            setActiveDropdown(null);
-            fetchComments();
-        } catch (error) {
-            console.error(error);
+            setError(err);
+        }finally{
+            setLoading(false)
         }
     };
 
@@ -93,6 +47,64 @@ export default function CommentSection() {
     const onEmojiClick = (emoji) => {
         setText((prev) => prev + emoji.emoji);
         setOpenEmoji(false);
+    };
+
+    const handleReaction = async (commentId, type) => {
+        setLoading(true)
+        try {
+            await toggleLikeReaction({
+                targetId: commentId,
+                type,
+                targetType: "comment"
+            });
+            fetchComments(); // refresh counts and flags
+        } catch (error) {
+            setError(error);
+        } finally{
+            setLoading(false)
+        }
+    };
+
+    const handleAdd = async () => {
+        if (!text.trim()) return;
+        setLoading(true)
+        try {
+            await addVideoComment({ videoId, content: text });
+            setText("");
+            fetchComments();
+        } catch (error) {
+            setError(error);
+        } finally {
+            setLoading(false)
+        }
+    };
+
+    const handleEdit = async (id) => {
+        if (!text.trim()) return;
+        setLoading(true)
+        try {
+            await updateComment({ commentId: id, content: text });
+            setText("");
+            setActiveDropdown(null);
+            fetchComments();
+        } catch (error) {
+            setError(error);
+        } finally {
+            setLoading(false)
+        }
+    };
+
+    const handleDelete = async (id) => {
+        setLoading(true)
+        try {
+            await deleteComment(id);
+            setActiveDropdown(null);
+            fetchComments();
+        } catch (error) {
+            setError(error);
+        } finally {
+            setLoading(false)
+        }
     };
     
     if(videoId == null) return;

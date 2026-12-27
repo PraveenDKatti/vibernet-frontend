@@ -2,37 +2,35 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { getAllVideos } from '../../../api/video.api';
 import VideoCard from "../../../components/common/VideoCard";
-import NotFound from "../../NotFound";
 
 export default function VideosTab() {
-    let { username } = useParams();
-    if (!username?.startsWith('@')) {
-        return <NotFound />;
-    }
-    
-    username = username.slice(1);
 
     const [channelVideos, setChannelVideos] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null)
 
+    const { username: routeUsername } = useParams()
+    const isValidRoute = routeUsername?.startsWith("@") && routeUsername.length > 1;
+    const username = isValidRoute ? routeUsername.slice(1) : null;
 
     useEffect(() => {
         async function fetchChannelData() {
+            setLoading(true);
             try {
-                setLoading(true);
-                const resVideos = await getAllVideos({ username });
-                setChannelVideos(resVideos.data.docs);
+                const { data } = await getAllVideos({ username });
+                setChannelVideos(data?.docs);
             } catch (error) {
-                console.error("Failed to fetch channel data:", error);
+                setError("Failed to fetch channel data:", error);
             } finally {
                 setLoading(false);
             }
         }
-
-        if (username) {
-            fetchChannelData();
-        }
+        fetchChannelData();
     }, [username]);
+
+    if (error) {
+        return <p role="alert">{error.message}</p>;
+    }
 
     if (loading) {
         return (

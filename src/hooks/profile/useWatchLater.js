@@ -43,9 +43,6 @@ export default function useWatchLater() {
                     await removeFromWatchLater(watchLaterItem.video._id)
                     setWatchLaterFeed((current) => current.filter((item) => item._id !== watchLaterItem._id))
                 },
-                onSave: async () => {
-                    await addToWatchLater(video._id)
-                }
             }
         ]
     }

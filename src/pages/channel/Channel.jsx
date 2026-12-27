@@ -15,49 +15,49 @@ const tabs = [
 ];
 
 export default function Channel() {
-    let { username } = useParams();
-    if (!username?.startsWith('@')) {
-        return <NotFound />;
-    }
-    
-    username = username.slice(1);
 
-    const { user } = useAuthStore();
-    const navigate = useNavigate();
     const [channel, setChannel] = useState(null);
     const [subscribers, setSubscribers] = useState(0);
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null)
 
+    const { user } = useAuthStore();
     const isOwner = user?._id === channel?._id;
+    const navigate = useNavigate();
+
+    const { username: routeUsername } = useParams() 
+    const isValidRoute = routeUsername?.startsWith("@") && routeUsername.length > 1;
+    const username = isValidRoute ? routeUsername.slice(1) : null;
 
     useEffect(() => {
         async function fetchChannelData() {
             try {
                 setLoading(true);
 
-                const resChannel = await channelProfile(username);
-                setChannel(resChannel.data);
-                setIsSubscribed(resChannel.data.isSubscribed || false);
-                setSubscribers(resChannel.data.subscribersCount || 0);
+                const { data } = await channelProfile(username);
+                setChannel(data);
+                setIsSubscribed(data.isSubscribed || false);
+                setSubscribers(data.subscribersCount || 0);
             } catch (error) {
-                console.error("Failed to fetch channel data:", error);
+                setError("Failed to fetch channel data:", error);
             } finally {
                 setLoading(false);
             }
         }
-
-        if (username) {
-            fetchChannelData();
-        }
+        fetchChannelData();
     }, [username]);
+
+    if (!username) {
+        return <NotFound />;
+    }
 
     const handleSubscription = async (e) => {
         if (!user) {
             navigate("/login");
             return;
         }
-
+        setLoading(true)
         try {
             const newIsSubscribed = !isSubscribed;
             setIsSubscribed(newIsSubscribed);
@@ -71,6 +71,9 @@ export default function Channel() {
         } catch (error) {
             setIsSubscribed(prev => !prev);
             setSubscribers(prev => prev + (isSubscribed ? -1 : 1));
+            setError(error)
+        } finally {
+            setLoading(false)
         }
     };
 
@@ -81,12 +84,20 @@ export default function Channel() {
         return true;
     });
 
+    if(error) {
+        return <p role="alert">{error}</p>;
+    }
+
     if (!channel) {
         return (
             <div className="flex justify-center items-center h-60">
                 <p className="text-gray-500">Channel not found</p>
             </div>
         );
+    }
+
+    if(channel && loading) {
+        return <LoadingScreen />
     }
 
     return (

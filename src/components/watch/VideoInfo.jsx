@@ -13,43 +13,46 @@ import useAuthStore from '../../store/authStore'
 import SubscribePrompt from '../common/SubscribePrompt'
 
 export default function VideoInfo() {
+
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState(null)
+    const [isOpen, setIsOpen] = useState(false)
+    const [toggleMenu, setToggleMenu] = useState(false)
+    const [isPromptOpen, setIsPromptOpen] = useState(null)
+
     const video = useVideoStore((s) => s.currentVideo)
     const updateSubscriptionStatus = useVideoStore((s) => s.updateSubscriptionStatus)
     const updateLikeStatus = useVideoStore((s) => s.updateLikeStatus)
 
     const viewsCount = formatCount(video?.views)
     const subscriberCount = formatCount(video?.owner?.subscribersCount || 0)
-    const [isOpen, setIsOpen] = useState(false)
-    const [toggleMenu, setToggleMenu] = useState(false)
-    const [isPromptOpen, setIsPromptOpen] = useState(null)
-
 
     const { isAuthenticated } = useAuthStore()
     const videoId = video?._id || null
 
     const handleSubscription = async (e) => {
+        setLoading(true)
         if (!isAuthenticated) {
             setIsPromptOpen('subscribe')
             return
         }
         try {
             if (e.currentTarget.textContent === "Subscribe") {
-                const res = await subscribeChannel(video?.owner.username)
-                console.log(res)
-                updateSubscriptionStatus(res.data.subscribed)
+                const { data } = await subscribeChannel(video?.owner.username)
+                updateSubscriptionStatus(data?.subscribed)
             } else if (e.currentTarget.textContent === "Unsubscribe") {
-                const res = await unsubscribeChannel(video?.owner.username)
-                console.log(res)
-                updateSubscriptionStatus(res.data.subscribed)
+                const { data } = await unsubscribeChannel(video?.owner.username)
+                updateSubscriptionStatus(data?.subscribed)
             }
         } catch (error) {
-            console.error(error);
+            setError(error);
+        } finally {
+            setLoading(false)
         }
     };
 
-    if (!video) return;
-
     const handleReaction = async (videoId, type) => {
+        setLoading(true)
         if (!isAuthenticated) {
             setIsPromptOpen(type)
             return
@@ -62,9 +65,23 @@ export default function VideoInfo() {
             })
             updateLikeStatus(res.data.status)
         } catch (error) {
-            console.error(error);
+            setError(error);
+        } finally {
+            setLoading(false)
         }
     };
+
+    if (error) {
+        return <p role="alert">Couldn’t load video info.</p>;
+    }
+    
+    if (!video) return;
+
+    if (video && loading) return (
+        <div className="flex items-center justify-center">
+            <LoadingScreen />
+        </div>
+    )
 
     return (
         <div>
